@@ -1,0 +1,10 @@
+{
+  "id": "tool.devdash.jwt-decoder",
+  "name": "JWT 解析器",
+  "description": "快速解析和验证 JWT Token",
+  "version": "1.0.0",
+  "author": "DevDash",
+  "type": "tool",
+  "icon": "icon.svg",
+  "main": "index.html"
+}

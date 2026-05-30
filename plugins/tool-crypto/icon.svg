@@ -1,0 +1,16 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="128" height="128" rx="24" fill="url(#gradient)"/>
+  
+  <g id="lock">
+    <path d="M88 56H84V44C84 35.163 76.837 28 68 28C59.163 28 52 35.163 52 44V56H48C45.791 56 44 57.791 44 60V100C44 102.209 45.791 104 48 104H88C90.209 104 92 102.209 92 100V60C92 57.791 90.209 56 88 56Z" fill="white" fill-opacity="0.95"/>
+    <path d="M72 76C72 78.209 70.209 80 68 80C65.791 80 64 78.209 64 76V68C64 65.791 65.791 64 68 64C70.209 64 72 65.791 72 68V76Z" fill="url(#gradient)"/>
+    <circle cx="68" cy="56" r="10" stroke="white" stroke-width="4" fill="none"/>
+  </g>
+  
+  <defs>
+    <linearGradient id="gradient" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#667eea"/>
+      <stop offset="100%" stop-color="#764ba2"/>
+    </linearGradient>
+  </defs>
+</svg>

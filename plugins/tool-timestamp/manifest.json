@@ -1,0 +1,11 @@
+{
+  "id": "tool.timestamp",
+  "name": "时间戳与时区转换器",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "毫秒/秒级时间戳互转、特定时区时间查看、时间差计算",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

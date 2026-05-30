@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本对比工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title::before {
+            content: '⚖️';
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat.added { color: #4ade80; }
+        .stat.removed { color: #f87171; }
+        .stat.modified { color: #fbbf24; }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn.primary:hover {
+            background: linear-gradient(135deg, #7c8ff5 0%, #8b5cb8 100%);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .editor-panel {
+            background: rgba(30, 30, 50, 0.6);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .editor-header {
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 500;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-label {
+            color: #a0a0a0;
+        }
+
+        .line-count {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .editor-wrapper {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 16px;
+            background: transparent;
+            border: none;
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        .diff-view {
+            background: rgba(30, 30, 50, 0.6);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .diff-header {
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .diff-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .diff-panel {
+            background: rgba(30, 30, 50, 0.6);
+            padding: 0;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .diff-line {
+            padding: 4px 16px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border-left: 4px solid transparent;
+        }
+
+        .diff-line.added {
+            background: rgba(74, 222, 128, 0.15);
+            border-left-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .diff-line.removed {
+            background: rgba(248, 113, 113, 0.15);
+            border-left-color: #f87171;
+            color: #f87171;
+            text-decoration: line-through;
+        }
+
+        .diff-line.modified {
+            background: rgba(251, 191, 36, 0.15);
+            border-left-color: #fbbf24;
+            color: #fbbf24;
+        }
+
+        .diff-line.unchanged {
+            color: #9ca3af;
+        }
+
+        .diff-line-number {
+            display: inline-block;
+            width: 40px;
+            color: #6b7280;
+            user-select: none;
+            margin-right: 12px;
+            text-align: right;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 24px;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .legend-color.added {
+            background: rgba(74, 222, 128, 0.3);
+            border-color: #4ade80;
+        }
+
+        .legend-color.removed {
+            background: rgba(248, 113, 113, 0.3);
+            border-color: #f87171;
+        }
+
+        .legend-color.modified {
+            background: rgba(251, 191, 36, 0.3);
+            border-color: #fbbf24;
+        }
+
+        @media (max-width: 1024px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+
+            .diff-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats {
+                flex-wrap: wrap;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(30, 30, 50, 0.95);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">文本对比工具</div>
+            <div class="stats" id="stats">
+                <div class="stat added">
+                    <span>➕</span>
+                    <span>添加: <strong id="addedCount">0</strong></span>
+                </div>
+                <div class="stat removed">
+                    <span>➖</span>
+                    <span>删除: <strong id="removedCount">0</strong></span>
+                </div>
+                <div class="stat modified">
+                    <span>✏️</span>
+                    <span>修改: <strong id="modifiedCount">0</strong></span>
+                </div>
+            </div>
+            <div class="toolbar">
+                <button class="btn primary" id="compareBtn">
+                    🔍 开始对比
+                </button>
+                <button class="btn" id="swapBtn">
+                    ⇄ 交换内容
+                </button>
+                <button class="btn" id="clearBtn">
+                    🗑️ 清空全部
+                </button>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-panel">
+                <div class="editor-header">
+                    <span class="editor-label">📄 原始文本 (左侧)</span>
+                    <span class="line-count" id="leftLineCount">0 行</span>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea 
+                        id="leftText" 
+                        placeholder="粘贴或输入原始文本、代码..."
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="editor-panel">
+                <div class="editor-header">
+                    <span class="editor-label">📄 对比文本 (右侧)</span>
+                    <span class="line-count" id="rightLineCount">0 行</span>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea 
+                        id="rightText" 
+                        placeholder="粘贴或输入要对比的文本、代码..."
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="diff-view">
+            <div class="diff-header">
+                <span>📊 对比结果</span>
+                <span style="color: #6b7280; font-size: 0.9rem;" id="diffSummary">等待对比...</span>
+            </div>
+            <div class="diff-content" id="diffContent">
+                <div class="diff-panel" id="leftDiff"></div>
+                <div class="diff-panel" id="rightDiff"></div>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color added"></div>
+                    <span>添加的行</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color removed"></div>
+                    <span>删除的行</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color modified"></div>
+                    <span>修改的行</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            const leftText = document.getElementById('leftText');
+            const rightText = document.getElementById('rightText');
+            const leftLineCount = document.getElementById('leftLineCount');
+            const rightLineCount = document.getElementById('rightLineCount');
+            const leftDiff = document.getElementById('leftDiff');
+            const rightDiff = document.getElementById('rightDiff');
+            const diffSummary = document.getElementById('diffSummary');
+            const addedCount = document.getElementById('addedCount');
+            const removedCount = document.getElementById('removedCount');
+            const modifiedCount = document.getElementById('modifiedCount');
+            const compareBtn = document.getElementById('compareBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const toast = document.getElementById('toast');
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            }
+
+            function updateLineCounts() {
+                const leftLines = leftText.value ? leftText.value.split('\n').length : 0;
+                const rightLines = rightText.value ? rightText.value.split('\n').length : 0;
+                leftLineCount.textContent = `${leftLines} 行`;
+                rightLineCount.textContent = `${rightLines} 行`;
+            }
+
+            function computeLCS(arr1, arr2) {
+                const m = arr1.length;
+                const n = arr2.length;
+                const dp = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+
+                for (let i = 1; i <= m; i++) {
+                    for (let j = 1; j <= n; j++) {
+                        if (arr1[i - 1] === arr2[j - 1]) {
+                            dp[i][j] = dp[i - 1][j - 1] + 1;
+                        } else {
+                            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                        }
+                    }
+                }
+
+                const lcs = [];
+                let i = m, j = n;
+                while (i > 0 && j > 0) {
+                    if (arr1[i - 1] === arr2[j - 1]) {
+                        lcs.unshift({ index1: i - 1, index2: j - 1, value: arr1[i - 1] });
+                        i--;
+                        j--;
+                    } else if (dp[i - 1][j] > dp[i][j - 1]) {
+                        i--;
+                    } else {
+                        j--;
+                    }
+                }
+
+                return lcs;
+            }
+
+            function computeDiff(text1, text2) {
+                const lines1 = text1.split('\n');
+                const lines2 = text2.split('\n');
+
+                const lcs = computeLCS(lines1, lines2);
+
+                const diff = {
+                    left: [],
+                    right: [],
+                    stats: { added: 0, removed: 0, modified: 0 }
+                };
+
+                let idx1 = 0, idx2 = 0, lcsIdx = 0;
+
+                while (idx1 < lines1.length || idx2 < lines2.length) {
+                    if (lcsIdx < lcs.length) {
+                        while (idx1 < lcs[lcsIdx].index1) {
+                            diff.left.push({ type: 'removed', line: lines1[idx1], num: idx1 + 1 });
+                            diff.right.push({ type: 'empty', line: '', num: null });
+                            diff.stats.removed++;
+                            idx1++;
+                        }
+
+                        while (idx2 < lcs[lcsIdx].index2) {
+                            diff.left.push({ type: 'empty', line: '', num: null });
+                            diff.right.push({ type: 'added', line: lines2[idx2], num: idx2 + 1 });
+                            diff.stats.added++;
+                            idx2++;
+                        }
+
+                        if (lines1[idx1] !== lines2[idx2]) {
+                            diff.left.push({ type: 'modified', line: lines1[idx1], num: idx1 + 1 });
+                            diff.right.push({ type: 'modified', line: lines2[idx2], num: idx2 + 1 });
+                            diff.stats.modified++;
+                        } else {
+                            diff.left.push({ type: 'unchanged', line: lines1[idx1], num: idx1 + 1 });
+                            diff.right.push({ type: 'unchanged', line: lines2[idx2], num: idx2 + 1 });
+                        }
+                        idx1++;
+                        idx2++;
+                        lcsIdx++;
+                    } else {
+                        while (idx1 < lines1.length) {
+                            diff.left.push({ type: 'removed', line: lines1[idx1], num: idx1 + 1 });
+                            diff.right.push({ type: 'empty', line: '', num: null });
+                            diff.stats.removed++;
+                            idx1++;
+                        }
+                        while (idx2 < lines2.length) {
+                            diff.left.push({ type: 'empty', line: '', num: null });
+                            diff.right.push({ type: 'added', line: lines2[idx2], num: idx2 + 1 });
+                            diff.stats.added++;
+                            idx2++;
+                        }
+                    }
+                }
+
+                return diff;
+            }
+
+            function renderDiff(diff) {
+                leftDiff.innerHTML = '';
+                rightDiff.innerHTML = '';
+
+                diff.left.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = `diff-line ${item.type}`;
+                    if (item.type !== 'empty') {
+                        div.innerHTML = `<span class="diff-line-number">${item.num}</span>${escapeHtml(item.line)}`;
+                    }
+                    leftDiff.appendChild(div);
+                });
+
+                diff.right.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = `diff-line ${item.type}`;
+                    if (item.type !== 'empty') {
+                        div.innerHTML = `<span class="diff-line-number">${item.num}</span>${escapeHtml(item.line)}`;
+                    }
+                    rightDiff.appendChild(div);
+                });
+
+                addedCount.textContent = diff.stats.added;
+                removedCount.textContent = diff.stats.removed;
+                modifiedCount.textContent = diff.stats.modified;
+
+                const total = diff.stats.added + diff.stats.removed + diff.stats.modified;
+                diffSummary.textContent = total > 0 
+                    ? `共发现 ${total} 处差异 (添加 ${diff.stats.added}, 删除 ${diff.stats.removed}, 修改 ${diff.stats.modified})`
+                    : '未发现差异';
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function performDiff() {
+                const text1 = leftText.value;
+                const text2 = rightText.value;
+
+                if (!text1 && !text2) {
+                    showToast('⚠️ 请至少在一侧输入文本');
+                    return;
+                }
+
+                const diff = computeDiff(text1, text2);
+                renderDiff(diff);
+                showToast('✅ 对比完成');
+            }
+
+            function swapTexts() {
+                const temp = leftText.value;
+                leftText.value = rightText.value;
+                rightText.value = temp;
+                updateLineCounts();
+                if (leftText.value || rightText.value) {
+                    performDiff();
+                }
+                showToast('🔄 已交换两侧内容');
+            }
+
+            function clearAll() {
+                leftText.value = '';
+                rightText.value = '';
+                leftDiff.innerHTML = '';
+                rightDiff.innerHTML = '';
+                updateLineCounts();
+                addedCount.textContent = '0';
+                removedCount.textContent = '0';
+                modifiedCount.textContent = '0';
+                diffSummary.textContent = '等待对比...';
+                showToast('🗑️ 已清空全部内容');
+            }
+
+            function syncScroll(source, target) {
+                target.scrollTop = source.scrollTop;
+            }
+
+            leftText.addEventListener('input', updateLineCounts);
+            rightText.addEventListener('input', updateLineCounts);
+
+            leftDiff.addEventListener('scroll', () => syncScroll(leftDiff, rightDiff));
+            rightDiff.addEventListener('scroll', () => syncScroll(rightDiff, leftDiff));
+
+            compareBtn.addEventListener('click', performDiff);
+            swapBtn.addEventListener('click', swapTexts);
+            clearBtn.addEventListener('click', clearAll);
+
+            leftText.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    performDiff();
+                }
+            });
+
+            rightText.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    performDiff();
+                }
+            });
+
+            leftText.addEventListener('paste', () => {
+                setTimeout(() => {
+                    updateLineCounts();
+                }, 10);
+            });
+
+            rightText.addEventListener('paste', () => {
+                setTimeout(() => {
+                    updateLineCounts();
+                }, 10);
+            });
+        })();
+    </script>
+</body>
+</html>

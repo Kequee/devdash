@@ -1,0 +1,11 @@
+{
+  "id": "tool.password-generator",
+  "name": "密码生成器",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "生成高强度随机密码，支持自定义长度和字符类型",
+  "author": "DevDash",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

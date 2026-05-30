@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown 速记板</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      box-sizing: border-box;
+      background-color: #e9ecef;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #6c5ce7, #a29bfe);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #5b4cdb, #8b7cf6);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #6c5ce7 #f1f1f1;
+    }
+
+    .container {
+      padding: 16px;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1::before {
+      content: '📝';
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #d0d7de;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #57606a;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f6f8fa;
+      border-color: #c0c7cf;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #6c5ce7;
+      border-color: #5b4cdb;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5b4cdb;
+      border-color: #4a3bc9;
+    }
+
+    .btn-success {
+      background: #2ecc71;
+      border-color: #27ae60;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #27ae60;
+      border-color: #219a52;
+    }
+
+    .btn-info {
+      background: #3498db;
+      border-color: #2980b9;
+      color: white;
+    }
+
+    .btn-info:hover {
+      background: #2980b9;
+      border-color: #2471a3;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e1e4e8;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f6f8fa;
+      border-bottom: 1px solid #e1e4e8;
+      flex-shrink: 0;
+    }
+
+    .panel h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #24292f;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-header .btn {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .editor-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .editor {
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      background: white;
+      border: none;
+      resize: none;
+      outline: none;
+      overflow: auto;
+      color: #24292f;
+      tab-size: 2;
+    }
+
+    .editor::placeholder {
+      color: #8b949e;
+    }
+
+    .preview-wrapper {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 24px;
+      background: white;
+    }
+
+    .preview-content {
+      max-width: 800px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #24292f;
+    }
+
+    .preview-content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 1.5rem 0 1rem 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e1e4e8;
+      color: #1f2328;
+    }
+
+    .preview-content h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 1.25rem 0 0.75rem 0;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid #e1e4e8;
+      color: #1f2328;
+    }
+
+    .preview-content h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 1rem 0 0.5rem 0;
+      color: #1f2328;
+    }
+
+    .preview-content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0.75rem 0 0.5rem 0;
+      color: #1f2328;
+    }
+
+    .preview-content p {
+      margin: 0.75rem 0;
+    }
+
+    .preview-content a {
+      color: #0969da;
+      text-decoration: none;
+    }
+
+    .preview-content a:hover {
+      text-decoration: underline;
+    }
+
+    .preview-content code {
+      background: #f6f8fa;
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.85em;
+      color: #cf222e;
+    }
+
+    .preview-content pre {
+      background: #f6f8fa;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid #e1e4e8;
+    }
+
+    .preview-content pre code {
+      background: none;
+      padding: 0;
+      color: #24292f;
+      font-size: 0.85rem;
+    }
+
+    .preview-content blockquote {
+      border-left: 4px solid #6c5ce7;
+      padding: 0.5rem 1rem;
+      margin: 1rem 0;
+      background: #f8f9ff;
+      color: #57606a;
+    }
+
+    .preview-content ul, .preview-content ol {
+      padding-left: 1.5rem;
+      margin: 0.75rem 0;
+    }
+
+    .preview-content li {
+      margin: 0.25rem 0;
+    }
+
+    .preview-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+
+    .preview-content th, .preview-content td {
+      border: 1px solid #d0d7de;
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    .preview-content th {
+      background: #f6f8fa;
+      font-weight: 600;
+    }
+
+    .preview-content tr:nth-child(even) {
+      background: #f6f8fa;
+    }
+
+    .preview-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    .preview-content hr {
+      border: none;
+      border-top: 2px solid #e1e4e8;
+      margin: 1.5rem 0;
+    }
+
+    .preview-content strong {
+      font-weight: 600;
+    }
+
+    .preview-content em {
+      font-style: italic;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #57606a;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(-8px);
+    }
+
+    .toast.success {
+      background: #27ae60;
+    }
+
+    .toast.error {
+      background: #e74c3c;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      padding: 8px 16px;
+      background: #f6f8fa;
+      border-top: 1px solid #e1e4e8;
+      font-size: 0.8rem;
+      color: #57606a;
+      flex-shrink: 0;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #24292f;
+    }
+
+    .export-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+    }
+
+    .export-modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content h3 {
+      margin: 0 0 16px 0;
+      font-size: 1.1rem;
+      color: #24292f;
+    }
+
+    .modal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .modal-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 2px solid #e1e4e8;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .modal-option:hover {
+      border-color: #6c5ce7;
+      background: #f8f5ff;
+    }
+
+    .modal-option.selected {
+      border-color: #6c5ce7;
+      background: #f8f5ff;
+    }
+
+    .modal-option input[type="radio"] {
+      accent-color: #6c5ce7;
+    }
+
+    .modal-option label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 0.95rem;
+      color: #24292f;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: #d0d7de;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 12px;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .main-content {
+        flex-direction: column;
+      }
+
+      .panel {
+        flex: none;
+        height: 50%;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .btn {
+        padding: 5px 10px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background-color: #1a1d21;
+      }
+
+      .header h1 {
+        color: #e6edf3;
+      }
+
+      .panel {
+        background: #161b22;
+        border-color: #30363d;
+      }
+
+      .panel-header {
+        background: #0d1117;
+        border-color: #30363d;
+      }
+
+      .panel h2 {
+        color: #e6edf3;
+      }
+
+      .editor {
+        background: #161b22;
+        color: #e6edf3;
+      }
+
+      .editor::placeholder {
+        color: #6e7681;
+      }
+
+      .preview-wrapper {
+        background: #161b22;
+      }
+
+      .preview-content {
+        color: #e6edf3;
+      }
+
+      .preview-content h1, .preview-content h2, .preview-content h3, 
+      .preview-content h4 {
+        color: #f0f6fc;
+      }
+
+      .preview-content h1 {
+        border-bottom-color: #30363d;
+      }
+
+      .preview-content h2 {
+        border-bottom-color: #30363d;
+      }
+
+      .preview-content code {
+        background: #0d1117;
+        color: #ff7b72;
+      }
+
+      .preview-content pre {
+        background: #0d1117;
+        border-color: #30363d;
+      }
+
+      .preview-content pre code {
+        color: #e6edf3;
+      }
+
+      .preview-content blockquote {
+        background: #161b22;
+        border-color: #6c5ce7;
+        color: #8b949e;
+      }
+
+      .preview-content table th, .preview-content table td {
+        border-color: #30363d;
+      }
+
+      .preview-content table th {
+        background: #0d1117;
+      }
+
+      .preview-content table tr:nth-child(even) {
+        background: #0d1117;
+      }
+
+      .preview-content hr {
+        border-top-color: #30363d;
+      }
+
+      .stats-bar {
+        background: #0d1117;
+        border-color: #30363d;
+        color: #8b949e;
+      }
+
+      .stat-value {
+        color: #e6edf3;
+      }
+
+      .btn {
+        background: #21262d;
+        border-color: #30363d;
+        color: #e6edf3;
+      }
+
+      .btn:hover {
+        background: #30363d;
+        border-color: #484f58;
+      }
+
+      .modal-content {
+        background: #161b22;
+      }
+
+      .modal-content h3 {
+        color: #e6edf3;
+      }
+
+      .modal-option {
+        border-color: #30363d;
+        background: #21262d;
+      }
+
+      .modal-option:hover {
+        border-color: #6c5ce7;
+        background: #1c1e26;
+      }
+
+      .modal-option label {
+        color: #e6edf3;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #21262d;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #6c5ce7, #8b7cf6);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Markdown 速记板</h1>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="exportBtn">📤 导出</button>
+        <div class="divider"></div>
+        <button class="btn" id="copyMdBtn">📋 复制 MD</button>
+        <button class="btn" id="copyHtmlBtn">📋 复制 HTML</button>
+        <button class="btn" id="clearBtn">🗑️ 清空</button>
+        <button class="btn" id="sampleBtn">📝 示例</button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>✏️ 编辑器</h2>
+          <button class="btn" id="syncScrollBtn">🔗 同步滚动</button>
+        </div>
+        <div class="editor-wrapper">
+          <textarea
+            id="editor"
+            class="editor"
+            placeholder="在此输入 Markdown 内容...
+
+支持的语法：
+- 标题 (# ## ###)
+- 粗体 **bold** / 斜体 *italic*
+- 链接 [text](url)
+- 图片 ![alt](url)
+- 代码 `code` / ```code block```
+- 列表 - / 1.
+- 引用 > quote
+- 表格 | header |
+- 分割线 ---"
+            spellcheck="false"
+          ></textarea>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span>字符:</span>
+            <span class="stat-value" id="charCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span>行数:</span>
+            <span class="stat-value" id="lineCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span>字数:</span>
+            <span class="stat-value" id="wordCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>👁️ 预览</h2>
+          <button class="btn" id="copyPreviewBtn">📋 复制预览</button>
+        </div>
+        <div class="preview-wrapper" id="previewWrapper">
+          <div class="preview-content" id="preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="export-modal">
+    <div class="modal-content">
+      <h3>📤 导出选项</h3>
+      <div class="modal-options">
+        <div class="modal-option selected">
+          <input type="radio" name="exportType" id="exportPdf" value="pdf" checked />
+          <label for="exportPdf">📄 导出为 PDF</label>
+        </div>
+        <div class="modal-option">
+          <input type="radio" name="exportType" id="exportImage" value="image" />
+          <label for="exportImage">🖼️ 导出为长图</label>
+        </div>
+        <div class="modal-option">
+          <input type="radio" name="exportType" id="exportMd" value="md" />
+          <label for="exportMd">📝 导出为 Markdown 文件</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelExport">取消</button>
+        <button class="btn btn-primary" id="confirmExport">确认导出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast">操作成功</div>
+
+  <script>
+    (function() {
+      const editor = document.getElementById('editor');
+      const preview = document.getElementById('preview');
+      const previewWrapper = document.getElementById('previewWrapper');
+      const charCount = document.getElementById('charCount');
+      const lineCount = document.getElementById('lineCount');
+      const wordCount = document.getElementById('wordCount');
+      const toast = document.getElementById('toastMsg');
+      const syncScrollBtn = document.getElementById('syncScrollBtn');
+      const exportModal = document.getElementById('exportModal');
+
+      let syncScrollEnabled = true;
+      let isScrolling = false;
+
+      function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast show' + (type ? ' ' + type : '');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      }
+
+      function updateStats() {
+        const text = editor.value;
+        charCount.textContent = text.length;
+        lineCount.textContent = text ? text.split('\n').length : 0;
+        const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+        wordCount.textContent = words.length;
+      }
+
+      function updatePreview() {
+        const md = editor.value;
+        try {
+          preview.innerHTML = marked.parse(md);
+        } catch (e) {
+          preview.innerHTML = '<p style="color: #e74c3c;">解析错误: ' + escapeHtml(e.message) + '</p>';
+        }
+        updateStats();
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function syncScroll(source, target) {
+        if (!syncScrollEnabled || isScrolling) return;
+        isScrolling = true;
+        const percentage = source.scrollTop / (source.scrollHeight - source.clientHeight);
+        target.scrollTop = percentage * (target.scrollHeight - target.clientHeight);
+        setTimeout(() => {
+          isScrolling = false;
+        }, 50);
+      }
+
+      editor.addEventListener('input', updatePreview);
+
+      editor.addEventListener('scroll', () => {
+        syncScroll(editor, previewWrapper);
+      });
+
+      previewWrapper.addEventListener('scroll', () => {
+        syncScroll(previewWrapper, editor);
+      });
+
+      syncScrollBtn.addEventListener('click', () => {
+        syncScrollEnabled = !syncScrollEnabled;
+        syncScrollBtn.style.background = syncScrollEnabled ? '#6c5ce7' : '#57606a';
+        syncScrollBtn.style.color = 'white';
+        syncScrollBtn.style.borderColor = syncScrollEnabled ? '#5b4cdb' : '#484f58';
+        showToast(syncScrollEnabled ? '🔗 同步滚动已开启' : '🔓 同步滚动已关闭');
+      });
+
+      document.getElementById('copyMdBtn').addEventListener('click', async () => {
+        const text = editor.value;
+        if (!text) {
+          showToast('📭 没有内容可复制', 'error');
+          return;
+        }
+        await copyToClipboard(text);
+        showToast('📋 Markdown 已复制', 'success');
+      });
+
+      document.getElementById('copyHtmlBtn').addEventListener('click', async () => {
+        const html = preview.innerHTML;
+        if (!html) {
+          showToast('📭 没有内容可复制', 'error');
+          return;
+        }
+        await copyToClipboard(html);
+        showToast('📋 HTML 已复制', 'success');
+      });
+
+      document.getElementById('copyPreviewBtn').addEventListener('click', async () => {
+        const html = preview.innerHTML;
+        if (!html) {
+          showToast('📭 没有内容可复制', 'error');
+          return;
+        }
+        await copyToClipboard(html);
+        showToast('📋 预览内容已复制', 'success');
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        editor.value = '';
+        updatePreview();
+        showToast('🗑️ 已清空');
+      });
+
+      document.getElementById('sampleBtn').addEventListener('click', () => {
+        editor.value = `# 欢迎使用 Markdown 速记板
+
+这是一个功能强大的 **Markdown 编辑器**，支持实时预览和多种导出格式。
+
+## 功能特点
+
+- ✏️ **实时预览** - 左侧编辑，右侧即时显示效果
+- 📊 **统计信息** - 显示字符数、行数、字数
+- 🔗 **同步滚动** - 编辑器和预览区同步滚动
+- 📤 **多种导出** - 支持 PDF、长图、Markdown 文件
+
+## 代码示例
+
+\`\`\`javascript
+function greet(name) {
+  return \`Hello, \${name}!\`;
+}
+
+console.log(greet('World'));
+\`\`\`
+
+## 表格示例
+
+| 功能 | 状态 | 说明 |
+|------|------|------|
+| 编辑器 | ✅ | 支持语法高亮 |
+| 预览 | ✅ | 实时渲染 |
+| 导出 PDF | ✅ | 高质量输出 |
+| 导出图片 | ✅ | 支持长图 |
+
+## 引用示例
+
+> 这是一个引用块，可以用来展示重要信息或引用内容。
+
+## 列表示例
+
+### 无序列表
+- 第一个项目
+- 第二个项目
+- 第三个项目
+
+### 有序列表
+1. 步骤一
+2. 步骤二
+3. 步骤三
+
+## 链接和图片
+
+访问 [GitHub](https://github.com) 获取更多信息。
+
+---
+
+**开始编辑吧！** 🎉`;
+        updatePreview();
+        showToast('📝 示例已加载', 'success');
+      });
+
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.cssText = 'position:fixed;opacity:0;';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+        }
+      }
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        if (!editor.value.trim()) {
+          showToast('⛔ 请先输入内容', 'error');
+          return;
+        }
+        exportModal.classList.add('show');
+      });
+
+      document.getElementById('cancelExport').addEventListener('click', () => {
+        exportModal.classList.remove('show');
+      });
+
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) {
+          exportModal.classList.remove('show');
+        }
+      });
+
+      document.querySelectorAll('.modal-option').forEach(option => {
+        option.addEventListener('click', () => {
+          document.querySelectorAll('.modal-option').forEach(o => o.classList.remove('selected'));
+          option.classList.add('selected');
+          option.querySelector('input[type="radio"]').checked = true;
+        });
+      });
+
+      document.getElementById('confirmExport').addEventListener('click', async () => {
+        const exportType = document.querySelector('input[name="exportType"]:checked').value;
+        exportModal.classList.remove('show');
+
+        if (exportType === 'pdf') {
+          await exportToPdf();
+        } else if (exportType === 'image') {
+          await exportToImage();
+        } else if (exportType === 'md') {
+          exportMarkdown();
+        }
+      });
+
+      async function exportToPdf() {
+        showToast('⏳ 正在生成 PDF...');
+
+        try {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF('p', 'mm', 'a4');
+
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          const margin = 20;
+          const contentWidth = pageWidth - 2 * margin;
+
+          const tempDiv = document.createElement('div');
+          tempDiv.style.cssText = `
+            width: ${contentWidth}mm;
+            padding: 0;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #24292f;
+            background: white;
+          `;
+          tempDiv.innerHTML = preview.innerHTML;
+          document.body.appendChild(tempDiv);
+
+          const canvas = await html2canvas(tempDiv, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff'
+          });
+
+          document.body.removeChild(tempDiv);
+
+          const imgData = canvas.toDataURL('image/png');
+          const imgHeight = (canvas.height * contentWidth) / canvas.width;
+
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          pdf.addImage(imgData, 'PNG', margin, position, contentWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', margin, position, contentWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+
+          pdf.save('markdown-export.pdf');
+          showToast('✅ PDF 导出成功', 'success');
+        } catch (e) {
+          console.error(e);
+          showToast('❌ PDF 导出失败', 'error');
+        }
+      }
+
+      async function exportToImage() {
+        showToast('⏳ 正在生成图片...');
+
+        try {
+          const previewClone = preview.cloneNode(true);
+          previewClone.style.cssText = `
+            width: 800px;
+            padding: 40px;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #24292f;
+            background: white;
+          `;
+
+          const wrapper = document.createElement('div');
+          wrapper.style.cssText = 'position: fixed; left: -9999px; top: 0;';
+          wrapper.appendChild(previewClone);
+          document.body.appendChild(wrapper);
+
+          const canvas = await html2canvas(previewClone, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff'
+          });
+
+          document.body.removeChild(wrapper);
+
+          const link = document.createElement('a');
+          link.download = 'markdown-export.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+
+          showToast('✅ 图片导出成功', 'success');
+        } catch (e) {
+          console.error(e);
+          showToast('❌ 图片导出失败', 'error');
+        }
+      }
+
+      function exportMarkdown() {
+        const blob = new Blob([editor.value], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'markdown-export.md';
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('✅ Markdown 文件已导出', 'success');
+      }
+
+      marked.setOptions({
+        breaks: true,
+        gfm: true
+      });
+
+      syncScrollBtn.style.background = '#6c5ce7';
+      syncScrollBtn.style.color = 'white';
+      syncScrollBtn.style.borderColor = '#5b4cdb';
+
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>

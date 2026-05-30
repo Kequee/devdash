@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>加密解密工具</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .plugin-container {
+      max-width: 1400px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      color: #2d3748;
+      margin-bottom: 8px;
+      font-size: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subhead {
+      color: #718096;
+      margin-bottom: 28px;
+      font-size: 1rem;
+      padding-left: 44px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #4a5568;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .section {
+      background: #f7fafc;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #4a5568;
+      margin-bottom: 6px;
+    }
+
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: white;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      transition: 0.2s;
+      outline: none;
+      color: #2d3748;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .hash-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #4a5568;
+    }
+
+    .btn:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .hash-results {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .hash-result-item {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .hash-result-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .hash-result-item label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 6px;
+    }
+
+    .hash-result-item code {
+      display: block;
+      background: #f7fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #2d3748;
+      word-break: break-all;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .hash-result-item code:hover {
+      background: #edf2f7;
+    }
+
+    .encryption-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .encryption-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .enc-panel {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .enc-panel h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      outline: none;
+      transition: 0.2s;
+      color: #2d3748;
+      margin-bottom: 12px;
+    }
+
+    select:focus {
+      border-color: #667eea;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #2d3748;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 36px;
+    }
+
+    .info-text {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-top: 8px;
+    }
+
+    .key-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .key-input-row input {
+      flex: 1;
+    }
+
+    .toggle-key-btn {
+      padding: 10px 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      background: white;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+
+    .toggle-key-btn:hover {
+      background: #f7fafc;
+      border-color: #667eea;
+    }
+
+    .rsa-note {
+      background: #fffbeb;
+      border: 1px solid #fbbf24;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <div class="plugin-container">
+    <h2>🔐 加密解密工具</h2>
+    <div class="subhead">Hash计算 · AES/DES/RSA可视化加解密</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('hash')">📊 Hash 计算</button>
+      <button class="tab-btn" onclick="switchTab('symmetric')">🔒 对称加密</button>
+      <button class="tab-btn" onclick="switchTab('asymmetric')">🔑 非对称加密</button>
+    </div>
+
+    <div id="hash-tab" class="tab-content active">
+      <div class="section">
+        <div class="section-title">📝 输入文本</div>
+        <textarea id="hashInput" placeholder="输入需要计算Hash的文本..."></textarea>
+      </div>
+
+      <div class="section">
+        <div class="section-title">⚡ 计算 Hash</div>
+        <div class="hash-buttons">
+          <button class="btn btn-primary" onclick="calculateAllHashes()">计算所有</button>
+          <button class="btn" onclick="calculateHash('md5')">MD5</button>
+          <button class="btn" onclick="calculateHash('sha1')">SHA-1</button>
+          <button class="btn" onclick="calculateHash('sha256')">SHA-256</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">📋 Hash 结果</div>
+        <div class="hash-results">
+          <div class="hash-result-item">
+            <label>MD5</label>
+            <code id="md5Result" onclick="copyToClipboard('md5Result')" title="点击复制">-</code>
+          </div>
+          <div class="hash-result-item">
+            <label>SHA-1</label>
+            <code id="sha1Result" onclick="copyToClipboard('sha1Result')" title="点击复制">-</code>
+          </div>
+          <div class="hash-result-item">
+            <label>SHA-256</label>
+            <code id="sha256Result" onclick="copyToClipboard('sha256Result')" title="点击复制">-</code>
+          </div>
+        </div>
+        <div class="info-text" style="margin-top: 12px;">💡 点击结果可复制到剪贴板</div>
+      </div>
+    </div>
+
+    <div id="symmetric-tab" class="tab-content">
+      <div class="encryption-grid">
+        <div class="enc-panel">
+          <h3>🔒 加密</h3>
+          <div class="input-group">
+            <label>算法</label>
+            <select id="symEncAlgo">
+              <option value="AES">AES</option>
+              <option value="DES">DES</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>密钥</label>
+            <div class="key-input-row">
+              <input type="password" id="symEncKey" placeholder="输入密钥...">
+              <button class="toggle-key-btn" onclick="toggleKeyVisibility('symEncKey')">👁️</button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>明文</label>
+            <textarea id="symEncInput" placeholder="输入明文..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="encryptSymmetric()">加密 →</button>
+            <button class="btn" onclick="clearSymEnc()">清空</button>
+          </div>
+        </div>
+
+        <div class="enc-panel">
+          <h3>🔓 解密</h3>
+          <div class="input-group">
+            <label>算法</label>
+            <select id="symDecAlgo">
+              <option value="AES">AES</option>
+              <option value="DES">DES</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>密钥</label>
+            <div class="key-input-row">
+              <input type="password" id="symDecKey" placeholder="输入密钥...">
+              <button class="toggle-key-btn" onclick="toggleKeyVisibility('symDecKey')">👁️</button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>密文</label>
+            <textarea id="symDecInput" placeholder="输入密文..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="decryptSymmetric()">解密 →</button>
+            <button class="btn" onclick="clearSymDec()">清空</button>
+          </div>
+        </div>
+      </div>
+      <div class="info-text" style="margin-top: 16px; text-align: center;">
+        💡 AES支持任意长度密钥，DES固定8字节密钥
+      </div>
+    </div>
+
+    <div id="asymmetric-tab" class="tab-content">
+      <div class="encryption-grid">
+        <div class="enc-panel">
+          <h3>🔐 RSA 加密</h3>
+          <div class="rsa-note">
+            ⚠️ RSA 加密有长度限制（密钥长度决定），长文本建议使用对称加密
+          </div>
+          <div class="input-group">
+            <label>公钥 (Base64)</label>
+            <textarea id="rsaEncKey" placeholder="输入 Base64 编码的公钥..."></textarea>
+          </div>
+          <div class="input-group">
+            <label>明文</label>
+            <textarea id="rsaEncInput" placeholder="输入明文（建议小于117字节）..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="encryptRSA()">加密 →</button>
+            <button class="btn" onclick="clearRSAEnc()">清空</button>
+          </div>
+        </div>
+
+        <div class="enc-panel">
+          <h3>🔓 RSA 解密</h3>
+          <div class="rsa-note">
+            ⚠️ 解密需要对应的私钥
+          </div>
+          <div class="input-group">
+            <label>私钥 (Base64)</label>
+            <textarea id="rsaDecKey" placeholder="输入 Base64 编码的私钥..."></textarea>
+          </div>
+          <div class="input-group">
+            <label>密文 (Base64)</label>
+            <textarea id="rsaDecInput" placeholder="输入 Base64 编码的密文..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="decryptRSA()">解密 →</button>
+            <button class="btn" onclick="clearRSADec()">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top: 20px;">
+        <div class="section-title">🔑 密钥对生成</div>
+        <div class="input-group">
+          <label>密钥长度</label>
+          <select id="rsaKeySize">
+            <option value="1024">1024 bit</option>
+            <option value="2048" selected>2048 bit (推荐)</option>
+            <option value="4096">4096 bit</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="generateRSAKeys()">生成密钥对</button>
+          <button class="btn" onclick="copyPublicKey()">复制公钥</button>
+          <button class="btn" onclick="copyPrivateKey()">复制私钥</button>
+        </div>
+        <div class="input-group" style="margin-top: 16px;">
+          <label>生成的公钥</label>
+          <textarea id="generatedPublicKey" readonly placeholder="生成的公钥将显示在这里..."></textarea>
+        </div>
+        <div class="input-group">
+          <label>生成的私钥</label>
+          <textarea id="generatedPrivateKey" readonly placeholder="生成的私钥将显示在这里..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">复制成功</div>
+
+  <script>
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      document.getElementById(tabName + '-tab').classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2000);
+    }
+
+    function copyToClipboard(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      if (text && text !== '-') {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('✓ 已复制到剪贴板');
+        }).catch(() => {
+          showToast('✗ 复制失败');
+        });
+      }
+    }
+
+    function toggleKeyVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // Hash calculation functions
+    function calculateHash(algorithm) {
+      const input = document.getElementById('hashInput').value;
+      if (!input) {
+        showToast('请输入文本');
+        return;
+      }
+
+      let hash = '';
+      switch(algorithm) {
+        case 'md5':
+          hash = CryptoJS.MD5(input).toString();
+          document.getElementById('md5Result').textContent = hash;
+          break;
+        case 'sha1':
+          hash = CryptoJS.SHA1(input).toString();
+          document.getElementById('sha1Result').textContent = hash;
+          break;
+        case 'sha256':
+          hash = CryptoJS.SHA256(input).toString();
+          document.getElementById('sha256Result').textContent = hash;
+          break;
+      }
+      showToast(`${algorithm.toUpperCase()} 已计算`);
+    }
+
+    function calculateAllHashes() {
+      const input = document.getElementById('hashInput').value;
+      if (!input) {
+        showToast('请输入文本');
+        return;
+      }
+
+      document.getElementById('md5Result').textContent = CryptoJS.MD5(input).toString();
+      document.getElementById('sha1Result').textContent = CryptoJS.SHA1(input).toString();
+      document.getElementById('sha256Result').textContent = CryptoJS.SHA256(input).toString();
+      showToast('✓ 所有 Hash 已计算');
+    }
+
+    // Symmetric encryption functions
+    function encryptSymmetric() {
+      const algo = document.getElementById('symEncAlgo').value;
+      const key = document.getElementById('symEncKey').value;
+      const plaintext = document.getElementById('symEncInput').value;
+
+      if (!key || !plaintext) {
+        showToast('请填写密钥和明文');
+        return;
+      }
+
+      try {
+        let encrypted;
+        if (algo === 'AES') {
+          encrypted = CryptoJS.AES.encrypt(plaintext, key).toString();
+        } else if (algo === 'DES') {
+          encrypted = CryptoJS.DES.encrypt(plaintext, key).toString();
+        }
+        
+        document.getElementById('symDecInput').value = encrypted;
+        document.getElementById('symDecKey').value = key;
+        document.getElementById('symDecAlgo').value = algo;
+        showToast(`${algo} 加密成功`);
+      } catch (error) {
+        showToast('加密失败: ' + error.message);
+      }
+    }
+
+    function decryptSymmetric() {
+      const algo = document.getElementById('symDecAlgo').value;
+      const key = document.getElementById('symDecKey').value;
+      const ciphertext = document.getElementById('symDecInput').value;
+
+      if (!key || !ciphertext) {
+        showToast('请填写密钥和密文');
+        return;
+      }
+
+      try {
+        let decrypted;
+        if (algo === 'AES') {
+          const bytes = CryptoJS.AES.decrypt(ciphertext, key);
+          decrypted = bytes.toString(CryptoJS.enc.Utf8);
+        } else if (algo === 'DES') {
+          const bytes = CryptoJS.DES.decrypt(ciphertext, key);
+          decrypted = bytes.toString(CryptoJS.enc.Utf8);
+        }
+        
+        if (!decrypted) {
+          showToast('解密失败：密钥或密文错误');
+        } else {
+          document.getElementById('symEncInput').value = decrypted;
+          document.getElementById('symEncKey').value = key;
+          document.getElementById('symEncAlgo').value = algo;
+          showToast(`${algo} 解密成功`);
+        }
+      } catch (error) {
+        showToast('解密失败: ' + error.message);
+      }
+    }
+
+    function clearSymEnc() {
+      document.getElementById('symEncKey').value = '';
+      document.getElementById('symEncInput').value = '';
+    }
+
+    function clearSymDec() {
+      document.getElementById('symDecKey').value = '';
+      document.getElementById('symDecInput').value = '';
+    }
+
+    // RSA functions
+    async function generateRSAKeys() {
+      const keySize = parseInt(document.getElementById('rsaKeySize').value);
+      
+      try {
+        const keyPair = await crypto.subtle.generateKey(
+          {
+            name: "RSA-OAEP",
+            modulusLength: keySize,
+            publicExponent: new Uint8Array([1, 0, 1]),
+            hash: "SHA-256"
+          },
+          true,
+          ["encrypt", "decrypt"]
+        );
+
+        const publicKeyBuffer = await crypto.subtle.exportKey("spki", keyPair.publicKey);
+        const privateKeyBuffer = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+
+        const publicKeyBase64 = arrayBufferToBase64(publicKeyBuffer);
+        const privateKeyBase64 = arrayBufferToBase64(privateKeyBuffer);
+
+        document.getElementById('generatedPublicKey').value = publicKeyBase64;
+        document.getElementById('generatedPrivateKey').value = privateKeyBase64;
+        
+        showToast('✓ RSA 密钥对生成成功');
+      } catch (error) {
+        showToast('密钥生成失败: ' + error.message);
+      }
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function encryptRSA() {
+      const publicKeyBase64 = document.getElementById('rsaEncKey').value;
+      const plaintext = document.getElementById('rsaEncInput').value;
+
+      if (!publicKeyBase64 || !plaintext) {
+        showToast('请填写公钥和明文');
+        return;
+      }
+
+      try {
+        const publicKeyBuffer = base64ToArrayBuffer(publicKeyBase64);
+        const publicKey = await crypto.subtle.importKey(
+          "spki",
+          publicKeyBuffer,
+          {
+            name: "RSA-OAEP",
+            hash: "SHA-256"
+          },
+          false,
+          ["encrypt"]
+        );
+
+        const encoder = new TextEncoder();
+        const data = encoder.encode(plaintext);
+        const encrypted = await crypto.subtle.encrypt(
+          { name: "RSA-OAEP" },
+          publicKey,
+          data
+        );
+
+        const encryptedBase64 = arrayBufferToBase64(encrypted);
+        document.getElementById('rsaDecInput').value = encryptedBase64;
+        document.getElementById('rsaDecKey').value = publicKeyBase64;
+        showToast('✓ RSA 加密成功');
+      } catch (error) {
+        showToast('加密失败: ' + error.message);
+      }
+    }
+
+    async function decryptRSA() {
+      const privateKeyBase64 = document.getElementById('rsaDecKey').value;
+      const ciphertextBase64 = document.getElementById('rsaDecInput').value;
+
+      if (!privateKeyBase64 || !ciphertextBase64) {
+        showToast('请填写私钥和密文');
+        return;
+      }
+
+      try {
+        const privateKeyBuffer = base64ToArrayBuffer(privateKeyBase64);
+        const privateKey = await crypto.subtle.importKey(
+          "pkcs8",
+          privateKeyBuffer,
+          {
+            name: "RSA-OAEP",
+            hash: "SHA-256"
+          },
+          false,
+          ["decrypt"]
+        );
+
+        const ciphertext = base64ToArrayBuffer(ciphertextBase64);
+        const decrypted = await crypto.subtle.decrypt(
+          { name: "RSA-OAEP" },
+          privateKey,
+          ciphertext
+        );
+
+        const decoder = new TextDecoder();
+        const plaintext = decoder.decode(decrypted);
+        document.getElementById('rsaEncInput').value = plaintext;
+        document.getElementById('rsaEncKey').value = privateKeyBase64;
+        showToast('✓ RSA 解密成功');
+      } catch (error) {
+        showToast('解密失败: ' + error.message);
+      }
+    }
+
+    function clearRSAEnc() {
+      document.getElementById('rsaEncKey').value = '';
+      document.getElementById('rsaEncInput').value = '';
+    }
+
+    function clearRSADec() {
+      document.getElementById('rsaDecKey').value = '';
+      document.getElementById('rsaDecInput').value = '';
+    }
+
+    function copyPublicKey() {
+      const key = document.getElementById('generatedPublicKey').value;
+      if (key) {
+        navigator.clipboard.writeText(key).then(() => {
+          showToast('✓ 公钥已复制');
+        });
+      }
+    }
+
+    function copyPrivateKey() {
+      const key = document.getElementById('generatedPrivateKey').value;
+      if (key) {
+        navigator.clipboard.writeText(key).then(() => {
+          showToast('✓ 私钥已复制');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

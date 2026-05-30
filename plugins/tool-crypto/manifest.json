@@ -1,0 +1,10 @@
+{
+  "id": "tool.devdash.crypto",
+  "name": "加密解密工具",
+  "description": "Hash计算和可视化加解密工具",
+  "version": "1.0.0",
+  "author": "DevDash",
+  "type": "tool",
+  "icon": "icon.svg",
+  "main": "index.html"
+}

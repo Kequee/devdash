@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL 参数解析器</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      box-sizing: border-box;
+      background-color: #f0f0f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #5b9bd5, #4a90d9);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #4a90d9, #3a7fc8);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #5b9bd5 #f1f1f1;
+    }
+
+    .container {
+      padding: 20px;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: auto;
+    }
+
+    .plugin-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 28px 32px;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+      color: #2c3e4f;
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      border-left: 5px solid #5b9bd5;
+      padding-left: 18px;
+    }
+
+    .subhead {
+      color: #4a627a;
+      margin-left: 23px;
+      margin-bottom: 0;
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    .input-section {
+      background: #e8f4fc;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid #cce4f7;
+    }
+
+    .url-input-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 0.95rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      background: white;
+      border: 2px solid #d5e2ed;
+      border-radius: 16px;
+      color: #142433;
+      box-sizing: border-box;
+      transition: 0.2s;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: #5b9bd5;
+      background: #fafcff;
+      box-shadow: 0 0 0 4px rgba(91, 155, 213, 0.15);
+    }
+
+    .url-input::placeholder {
+      color: #a0b0c0;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #b8d4e8;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #2c5a8a;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f0f8ff;
+      border-color: #8bb8d9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(91, 155, 213, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #4a90d9;
+      border-color: #3a7fc8;
+      color: white;
+      font-weight: 550;
+    }
+
+    .btn-primary:hover {
+      background: #3a7fc8;
+      border-color: #2a6fb8;
+    }
+
+    .btn-success {
+      background: #5cb85c;
+      border-color: #4cae4c;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #4cae4c;
+      border-color: #3d8b3d;
+    }
+
+    .btn-warning {
+      background: #f0ad4e;
+      border-color: #ec971f;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #ec971f;
+    }
+
+    .btn-danger {
+      background: #d9534f;
+      border-color: #c9302c;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c9302c;
+    }
+
+    .params-section {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+      border: 1px solid #e8eef4;
+      display: none;
+    }
+
+    .params-section.show {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 2px dashed #cce0ec;
+      padding-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-weight: 500;
+      color: #1f3b4f;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 16px;
+      background: #f7fafc;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #4a5568;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #2d3748;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .add-param-form {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: #f7fafc;
+      border-radius: 16px;
+    }
+
+    .add-param-form input {
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: white;
+      border: 1px solid #d5e2ed;
+      border-radius: 12px;
+      color: #142433;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .add-param-form input:focus {
+      border-color: #5b9bd5;
+      background: #fafcff;
+    }
+
+    .add-param-form input::placeholder {
+      color: #a0b0c0;
+    }
+
+    .params-table-container {
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .params-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .params-table th {
+      text-align: left;
+      padding: 14px 16px;
+      background: #e8f4fc;
+      color: #2c5a8a;
+      font-weight: 600;
+      border-bottom: 2px solid #cce4f7;
+      white-space: nowrap;
+    }
+
+    .params-table th:first-child {
+      border-radius: 12px 0 0 0;
+    }
+
+    .params-table th:last-child {
+      border-radius: 0 12px 0 0;
+    }
+
+    .params-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e8eef4;
+      vertical-align: middle;
+    }
+
+    .params-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .param-key {
+      color: #2c5a8a;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .param-value {
+      color: #5a8a5a;
+      font-family: 'JetBrains Mono', monospace;
+      word-break: break-all;
+    }
+
+    .param-input {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: #fafcff;
+      border: 1px solid #d5e2ed;
+      border-radius: 8px;
+      color: #142433;
+      transition: 0.2s;
+      outline: none;
+    }
+
+    .param-input:focus {
+      border-color: #5b9bd5;
+      background: white;
+    }
+
+    .action-cell {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      border-radius: 8px;
+    }
+
+    .output-section {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+      border: 1px solid #e8eef4;
+      display: none;
+    }
+
+    .output-section.show {
+      display: block;
+    }
+
+    .output-card {
+      background: #f7fafc;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .output-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .output-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4a627a;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .output-content {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: #1f3b4f;
+      word-break: break-all;
+      padding: 16px;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #d5e2ed;
+      max-height: 150px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    .output-content.success {
+      border-color: #5cb85c;
+      background: #f0fff4;
+    }
+
+    .copy-btn-wrapper {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6e7681;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: #4a627a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #2c5a8a;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 28px -8px #1a3a5a;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      border: 1px solid #8bb8d9;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 36px;
+    }
+
+    .toast.success {
+      background: #2d6a4f;
+      border-color: #52b788;
+    }
+
+    .toast.error {
+      background: #8b3a3a;
+      border-color: #e57373;
+    }
+
+    hr {
+      border: 1px solid #d0dee9;
+      margin: 16px 0 10px 0;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #4d6f8b;
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    @media (max-width: 768px) {
+      .plugin-container {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .add-param-form {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-bar {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .params-table {
+        font-size: 0.85rem;
+      }
+
+      .params-table th,
+      .params-table td {
+        padding: 10px 12px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="plugin-container">
+      <div class="header">
+        <h2>🔗 URL 参数解析器</h2>
+        <div class="subhead">一键进行 URL Encode/Decode，拆解参数，编辑重组</div>
+      </div>
+
+      <div class="input-section">
+        <div class="url-input-wrapper">
+          <input 
+            type="text" 
+            id="urlInput" 
+            class="url-input" 
+            placeholder="请输入或粘贴 URL，例如：https://example.com/path?name=张三&age=25"
+            spellcheck="false"
+          >
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="parseBtn">
+            <span>📋</span> 解析 URL
+          </button>
+          <button class="btn" id="encodeBtn">
+            <span>🔒</span> URL Encode
+          </button>
+          <button class="btn" id="decodeBtn">
+            <span>🔓</span> URL Decode
+          </button>
+          <button class="btn btn-warning" id="clearBtn">
+            <span>🗑️</span> 清空
+          </button>
+        </div>
+      </div>
+
+      <div class="params-section" id="paramsSection">
+        <div class="section-header">
+          <h3 class="section-title">📝 参数列表</h3>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span>参数数量：</span>
+            <span class="stat-value" id="paramCount">0</span>
+          </div>
+          <div class="stat-item">
+            <span>原始 URL：</span>
+            <span class="stat-value" id="originalUrl">-</span>
+          </div>
+        </div>
+
+        <div class="add-param-form">
+          <input type="text" id="newParamKey" placeholder="参数名">
+          <input type="text" id="newParamValue" placeholder="参数值">
+          <button class="btn btn-success" id="addParamBtn">
+            <span>➕</span> 添加
+          </button>
+        </div>
+
+        <div class="params-table-container">
+          <table class="params-table">
+            <thead>
+              <tr>
+                <th style="width: 30%;">参数名 (Key)</th>
+                <th style="width: 45%;">参数值 (Value)</th>
+                <th style="width: 25%;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="paramsTableBody">
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-success" id="generateUrlBtn">
+            <span>✨</span> 生成新 URL
+          </button>
+          <button class="btn btn-primary" id="copyResultBtn">
+            <span>📋</span> 复制结果
+          </button>
+          <button class="btn btn-danger" id="deleteAllBtn">
+            <span>🗑️</span> 删除全部参数
+          </button>
+        </div>
+      </div>
+
+      <div class="output-section" id="outputSection">
+        <div class="section-header">
+          <h3 class="section-title">🎯 生成结果</h3>
+        </div>
+
+        <div class="output-card">
+          <div class="output-label">✨ 完整 URL</div>
+          <div class="output-content success" id="generatedUrl"></div>
+          <div class="copy-btn-wrapper">
+            <button class="btn" id="copyUrlBtn">
+              <span>📋</span> 复制
+            </button>
+          </div>
+        </div>
+
+        <div class="output-card">
+          <div class="output-label">🔒 URL 编码版本</div>
+          <div class="output-content" id="encodedUrl"></div>
+          <div class="copy-btn-wrapper">
+            <button class="btn" id="copyEncodedBtn">
+              <span>📋</span> 复制
+            </button>
+          </div>
+        </div>
+
+        <div class="output-card">
+          <div class="output-label">🔍 组件分解</div>
+          <div class="output-content" id="urlComponents" style="white-space: pre-line;"></div>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🔍</div>
+        <h3>暂无解析结果</h3>
+        <p>请在上方输入框中粘贴或输入 URL，然后点击"解析 URL"按钮</p>
+      </div>
+
+      <hr />
+      <div class="hint">💡 提示: 按 Enter 键快速解析 | 双击输入框清空</div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast">操作成功</div>
+
+  <script>
+    (function() {
+      const urlInput = document.getElementById('urlInput');
+      const paramsSection = document.getElementById('paramsSection');
+      const outputSection = document.getElementById('outputSection');
+      const emptyState = document.getElementById('emptyState');
+      const paramsTableBody = document.getElementById('paramsTableBody');
+      const toast = document.getElementById('toastMsg');
+
+      let currentUrl = '';
+      let params = {};
+
+      function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast show' + (type ? ' ' + type : '');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function parseUrl() {
+        const input = urlInput.value.trim();
+        
+        if (!input) {
+          showToast('⛔ 请输入 URL', 'error');
+          return;
+        }
+
+        try {
+          let urlStr = input;
+          
+          if (!input.startsWith('http://') && !input.startsWith('https://')) {
+            if (input.includes('://')) {
+              showToast('❌ 不支持的协议', 'error');
+              return;
+            }
+            urlStr = 'https://' + input;
+          }
+
+          currentUrl = urlStr;
+          const urlObj = new URL(urlStr);
+          const searchParams = urlObj.searchParams;
+          
+          params = {};
+          for (const [key, value] of searchParams) {
+            params[key] = value;
+          }
+
+          renderParamsTable();
+          updateStats();
+          
+          paramsSection.classList.add('show');
+          emptyState.style.display = 'none';
+          
+          showToast(`✅ 成功解析 ${Object.keys(params).length} 个参数`, 'success');
+        } catch (error) {
+          showToast('❌ URL 格式错误，请检查输入', 'error');
+          console.error(error);
+        }
+      }
+
+      function renderParamsTable() {
+        paramsTableBody.innerHTML = '';
+
+        if (Object.keys(params).length === 0) {
+          paramsTableBody.innerHTML = `
+            <tr>
+              <td colspan="3" style="text-align: center; color: #6e7681; padding: 40px;">
+                该 URL 没有查询参数
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        Object.entries(params).forEach(([key, value], index) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>
+              <input type="text" class="param-input param-key" 
+                     value="${escapeHtml(key)}" 
+                     onchange="window.updateParam('${escapeHtml(key).replace(/'/g, "\\'")}', 'key', this.value)"
+                     data-old-key="${escapeHtml(key)}">
+            </td>
+            <td>
+              <input type="text" class="param-input param-value" 
+                     value="${escapeHtml(value)}" 
+                     onchange="window.updateParam('${escapeHtml(key).replace(/'/g, "\\'")}', 'value', this.value)">
+            </td>
+            <td class="action-cell">
+              <button class="btn btn-icon" onclick="window.copyParam('${escapeHtml(key).replace(/'/g, "\\'")}')" title="复制">
+                📋
+              </button>
+              <button class="btn btn-danger btn-icon" onclick="window.deleteParam('${escapeHtml(key).replace(/'/g, "\\'")}')" title="删除">
+                🗑️
+              </button>
+            </td>
+          `;
+          paramsTableBody.appendChild(row);
+        });
+      }
+
+      window.updateParam = function(oldKey, type, newValue) {
+        const newParams = {};
+        
+        Object.entries(params).forEach(([key, value]) => {
+          if (key === oldKey) {
+            if (type === 'key') {
+              newParams[newValue] = value;
+            } else {
+              newParams[key] = newValue;
+            }
+          } else {
+            newParams[key] = value;
+          }
+        });
+
+        if (type === 'key') {
+          const rows = paramsTableBody.querySelectorAll('tr');
+          rows.forEach(row => {
+            const keyInput = row.querySelector('.param-key');
+            if (keyInput.dataset.oldKey === oldKey) {
+              keyInput.dataset.oldKey = newValue;
+            }
+          });
+        }
+
+        params = newParams;
+        updateStats();
+      };
+
+      window.copyParam = function(key) {
+        const value = params[key];
+        navigator.clipboard.writeText(`${key}=${value}`).then(() => {
+          showToast(`📋 已复制: ${key}=${value}`, 'success');
+        });
+      };
+
+      window.deleteParam = function(key) {
+        delete params[key];
+        renderParamsTable();
+        updateStats();
+        showToast(`🗑️ 已删除参数: ${key}`);
+      };
+
+      function updateStats() {
+        document.getElementById('paramCount').textContent = Object.keys(params).length;
+        
+        try {
+          const urlObj = new URL(currentUrl);
+          document.getElementById('originalUrl').textContent = urlObj.hostname;
+        } catch (e) {
+          document.getElementById('originalUrl').textContent = '-';
+        }
+      }
+
+      function addParam() {
+        const keyInput = document.getElementById('newParamKey');
+        const valueInput = document.getElementById('newParamValue');
+        
+        const key = keyInput.value.trim();
+        const value = valueInput.value.trim();
+
+        if (!key) {
+          showToast('⛔ 请输入参数名', 'error');
+          return;
+        }
+
+        params[key] = value;
+        keyInput.value = '';
+        valueInput.value = '';
+        
+        renderParamsTable();
+        updateStats();
+        showToast(`➕ 已添加参数: ${key}`, 'success');
+      }
+
+      function deleteAllParams() {
+        if (Object.keys(params).length === 0) {
+          showToast('📭 没有可删除的参数', 'error');
+          return;
+        }
+        
+        if (confirm('确定要删除所有参数吗？')) {
+          params = {};
+          renderParamsTable();
+          updateStats();
+          showToast('🗑️ 已删除所有参数');
+        }
+      }
+
+      function generateUrl() {
+        if (!currentUrl) {
+          showToast('⛔ 请先解析 URL', 'error');
+          return;
+        }
+
+        try {
+          const urlObj = new URL(currentUrl);
+          
+          urlObj.search = '';
+          
+          Object.entries(params).forEach(([key, value]) => {
+            urlObj.searchParams.append(key, value);
+          });
+
+          const finalUrl = urlObj.toString();
+          const encodedUrl = encodeURIComponent(finalUrl);
+
+          document.getElementById('generatedUrl').textContent = finalUrl;
+          document.getElementById('encodedUrl').textContent = encodedUrl;
+
+          let components = `协议: ${urlObj.protocol.replace(':', '')}
+主机: ${urlObj.hostname}
+端口: ${urlObj.port || '默认'}
+路径: ${urlObj.pathname}
+参数数量: ${Object.keys(params).length}`;
+
+          if (Object.keys(params).length > 0) {
+            components += '\n\n参数详情:';
+            Object.entries(params).forEach(([key, value]) => {
+              components += `\n  ${key} = ${value}`;
+            });
+          }
+
+          document.getElementById('urlComponents').textContent = components;
+
+          outputSection.classList.add('show');
+          
+          showToast('✨ URL 生成成功', 'success');
+        } catch (error) {
+          showToast('❌ 生成失败，请检查 URL', 'error');
+          console.error(error);
+        }
+      }
+
+      async function copyToClipboard(text, successMsg = '📋 复制成功') {
+        if (!text) {
+          showToast('📭 没有内容可复制', 'error');
+          return;
+        }
+        
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, 'success');
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast(successMsg, 'success');
+        }
+      }
+
+      function copyGeneratedUrl() {
+        const url = document.getElementById('generatedUrl').textContent;
+        if (url) {
+          copyToClipboard(url, '📋 URL 已复制');
+        }
+      }
+
+      function encodeUrl() {
+        const input = urlInput.value;
+        if (!input) {
+          showToast('⛔ 请输入内容', 'error');
+          return;
+        }
+        
+        urlInput.value = encodeURIComponent(input);
+        showToast('🔒 URL 编码完成', 'success');
+      }
+
+      function decodeUrl() {
+        const input = urlInput.value;
+        if (!input) {
+          showToast('⛔ 请输入内容', 'error');
+          return;
+        }
+        
+        try {
+          urlInput.value = decodeURIComponent(input);
+          showToast('🔓 URL 解码完成', 'success');
+        } catch (e) {
+          showToast('❌ 解码失败，请检查格式', 'error');
+        }
+      }
+
+      function clearAll() {
+        urlInput.value = '';
+        paramsSection.classList.remove('show');
+        outputSection.classList.remove('show');
+        emptyState.style.display = 'block';
+        document.getElementById('newParamKey').value = '';
+        document.getElementById('newParamValue').value = '';
+        params = {};
+        currentUrl = '';
+        showToast('🗑️ 已清空');
+      }
+
+      document.getElementById('parseBtn').addEventListener('click', parseUrl);
+      document.getElementById('encodeBtn').addEventListener('click', encodeUrl);
+      document.getElementById('decodeBtn').addEventListener('click', decodeUrl);
+      document.getElementById('clearBtn').addEventListener('click', clearAll);
+      document.getElementById('addParamBtn').addEventListener('click', addParam);
+      document.getElementById('generateUrlBtn').addEventListener('click', generateUrl);
+      document.getElementById('copyResultBtn').addEventListener('click', copyGeneratedUrl);
+      document.getElementById('deleteAllBtn').addEventListener('click', deleteAllParams);
+      document.getElementById('copyUrlBtn').addEventListener('click', copyGeneratedUrl);
+      document.getElementById('copyEncodedBtn').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('encodedUrl').textContent, '📋 已复制');
+      });
+
+      urlInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          parseUrl();
+        }
+      });
+
+      urlInput.addEventListener('dblclick', function() {
+        this.select();
+      });
+
+      document.getElementById('newParamValue').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          addParam();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          generateUrl();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

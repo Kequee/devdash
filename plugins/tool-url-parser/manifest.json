@@ -1,0 +1,11 @@
+{
+  "id": "tool.devdash.url-parser",
+  "name": "URL 参数解析器",
+  "description": "一键进行 URL Encode/Decode，将 URL 参数拆解为清晰的表格，支持修改后重新生成 URL",
+  "version": "1.0.0",
+  "author": "DevDash",
+  "type": "tool",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

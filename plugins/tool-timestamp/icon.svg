@@ -1,0 +1,25 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2980b9;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="112" height="112" rx="20" fill="url(#bg)" />
+
+  <circle cx="64" cy="64" r="42" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="4"/>
+  <circle cx="64" cy="64" r="36" fill="rgba(255,255,255,0.15)"/>
+
+  <line x1="64" y1="64" x2="64" y2="38" stroke="white" stroke-width="4" stroke-linecap="round"/>
+  <line x1="64" y1="64" x2="82" y2="72" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="4" fill="white"/>
+
+  <text x="64" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="rgba(255,255,255,0.8)">UTC+8</text>
+
+  <circle cx="100" cy="20" r="12" fill="#e74c3c" opacity="0.9"/>
+  <text x="100" y="24" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white">12</text>
+
+  <circle cx="108" cy="50" r="8" fill="#27ae60" opacity="0.9"/>
+  <text x="108" y="54" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="white">3</text>
+</svg>

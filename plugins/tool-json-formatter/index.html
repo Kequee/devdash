@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON 格式化与校验大师</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      box-sizing: border-box;
+      background-color: #f0f0f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* 美化滚动条 - 细线条风格 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #5b9bd5, #4a90d9);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #4a90d9, #3a7fc8);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #5b9bd5 #f1f1f1;
+    }
+
+    .container {
+      padding: 20px;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: auto;
+    }
+
+    .plugin-container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 28px 32px;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+      color: #2c3e4f;
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      border-left: 5px solid #5b9bd5;
+      padding-left: 18px;
+    }
+
+    .subhead {
+      color: #4a627a;
+      margin-left: 23px;
+      margin-bottom: 0;
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 16px;
+      background: #e8f4fc;
+      border-radius: 16px;
+      border: 1px solid #cce4f7;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #b8d4e8;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #2c5a8a;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f0f8ff;
+      border-color: #8bb8d9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(91, 155, 213, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: #4a90d9;
+      border-color: #3a7fc8;
+      color: white;
+      font-weight: 550;
+    }
+
+    .btn-primary:hover {
+      background: #3a7fc8;
+      border-color: #2a6fb8;
+    }
+
+    .btn-success {
+      background: #5cb85c;
+      border-color: #4cae4c;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #4cae4c;
+      border-color: #3d8b3d;
+    }
+
+    .btn-warning {
+      background: #f0ad4e;
+      border-color: #ec971f;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #ec971f;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      flex: 1 1 400px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+      border: 1px solid #e8eef4;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 2px dashed #cce0ec;
+      padding-bottom: 10px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-weight: 500;
+      color: #1f3b4f;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: normal;
+    }
+
+    .status-valid {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-invalid {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .status-empty {
+      background: #e2e3e5;
+      color: #383d41;
+    }
+
+    .code-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .code-container {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      background: #fafcff;
+      border: 2px solid #d5e2ed;
+      border-radius: 20px;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .code-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px;
+      overflow: auto;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: #142433;
+    }
+
+    .code-input {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      background: transparent;
+      border: none;
+      resize: none;
+      outline: none;
+      color: transparent;
+      caret-color: #2c5a8a;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-sizing: border-box;
+    }
+
+    .code-input::placeholder {
+      color: #a0b0c0;
+    }
+
+    .code-input:focus {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* JSON Syntax Highlighting Colors */
+    .json-key { color: #2c5a8a; font-weight: 500; }
+    .json-string { color: #c6782a; }
+    .json-number { color: #1e8e3e; }
+    .json-boolean { color: #881391; }
+    .json-null { color: #6e7681; font-style: italic; }
+    .json-bracket { color: #8b5cf6; }
+    .json-colon { color: #666; }
+    .json-comma { color: #666; }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .ts-output-panel {
+      background: #2d3748;
+      border-color: #4a5568;
+      color: #e2e8f0;
+    }
+
+    .ts-output-panel h3 {
+      color: #e2e8f0;
+      border-bottom-color: #4a5568;
+    }
+
+    .ts-output-panel .code-container {
+      background: #1a202c;
+      border-color: #4a5568;
+    }
+
+    .ts-code {
+      color: #a0aec0;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin: 0;
+    }
+
+    .ts-keyword { color: #b794f4; }
+    .ts-type { color: #63b3ed; }
+    .ts-property { color: #f6ad55; }
+    .ts-string { color: #68d391; }
+    .ts-number { color: #fc8181; }
+    .ts-comment { color: #718096; font-style: italic; }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #2c5a8a;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 28px -8px #1a3a5a;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      border: 1px solid #8bb8d9;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 36px;
+    }
+
+    .toast.success {
+      background: #2d6a4f;
+      border-color: #52b788;
+    }
+
+    .toast.error {
+      background: #8b3a3a;
+      border-color: #e57373;
+    }
+
+    .error-message {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #fff5f5;
+      border: 1px solid #feb2b2;
+      border-radius: 12px;
+      color: #742a2a;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #f7fafc;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: #4a5568;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    hr {
+      border: 1px solid #d0dee9;
+      margin: 16px 0 10px 0;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #4d6f8b;
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    @media (max-width: 768px) {
+      .plugin-container {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .main-content {
+        flex-direction: column;
+      }
+
+      .panel {
+        flex: 1 1 100%;
+      }
+
+      .action-bar {
+        justify-content: center;
+      }
+
+      .btn {
+        padding: 6px 14px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="plugin-container">
+      <div class="header">
+        <h2>🎯 JSON 格式化与校验大师</h2>
+        <div class="subhead">高亮 · 格式化 · 压缩 · JSON 转 TypeScript</div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" id="formatBtn">✨ 格式化</button>
+        <button class="btn btn-success" id="compressBtn">🗜️ 压缩</button>
+        <button class="btn btn-warning" id="validateBtn">✓ 校验</button>
+        <button class="btn" id="toTsBtn">📄 转 TypeScript</button>
+        <button class="btn" id="copyBtn">📋 复制</button>
+        <button class="btn" id="clearBtn">🗑️ 清空</button>
+        <button class="btn" id="sampleBtn">📝 示例</button>
+      </div>
+
+      <div class="main-content">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>📝 JSON 输入</h3>
+            <span id="inputStatus" class="status-badge status-empty">待输入</span>
+          </div>
+          <div class="code-wrapper">
+            <div class="code-container" id="inputContainer">
+              <div class="code-highlight" id="inputHighlight"></div>
+              <textarea
+                id="jsonInput"
+                class="code-input"
+                placeholder="粘贴或输入 JSON 数据..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+          <div id="inputError" class="error-message"></div>
+          <div class="stats-bar">
+            <div class="stat-item">
+              <span>字符数:</span>
+              <span class="stat-value" id="charCount">0</span>
+            </div>
+            <div class="stat-item">
+              <span>行数:</span>
+              <span class="stat-value" id="lineCount">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🎨 格式化结果</h3>
+            <span id="outputStatus" class="status-badge status-empty">无</span>
+          </div>
+          <div class="code-wrapper">
+            <div class="code-container" id="outputContainer">
+              <pre class="code-highlight" id="outputHighlight"></pre>
+              <textarea
+                id="jsonOutput"
+                class="code-input"
+                placeholder="格式化后的 JSON 将显示在这里..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+          <div class="stats-bar">
+            <div class="stat-item">
+              <span>格式化后:</span>
+              <span class="stat-value" id="formattedCharCount">0</span>
+              <span>字符</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-content" id="tsSection" style="display: none;">
+        <div class="panel ts-output-panel">
+          <div class="panel-header">
+            <h3>📄 TypeScript Interface</h3>
+            <button class="btn" id="copyTsBtn" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #e2e8f0;">📋 复制</button>
+          </div>
+          <div class="code-container" style="background: #1a202c;">
+            <pre id="tsOutput" class="ts-code"></pre>
+          </div>
+        </div>
+      </div>
+
+      <hr />
+      <div class="hint">💡 快捷键: Ctrl+Enter 格式化 | Ctrl+Shift+C 压缩</div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast">操作成功</div>
+
+  <script>
+    (function() {
+      const jsonInput = document.getElementById('jsonInput');
+      const jsonOutput = document.getElementById('jsonOutput');
+      const inputHighlight = document.getElementById('inputHighlight');
+      const outputHighlight = document.getElementById('outputHighlight');
+      const inputStatus = document.getElementById('inputStatus');
+      const outputStatus = document.getElementById('outputStatus');
+      const inputError = document.getElementById('inputError');
+      const tsSection = document.getElementById('tsSection');
+      const tsOutput = document.getElementById('tsOutput');
+      const toast = document.getElementById('toastMsg');
+
+      const charCount = document.getElementById('charCount');
+      const lineCount = document.getElementById('lineCount');
+      const formattedCharCount = document.getElementById('formattedCharCount');
+
+      const formatBtn = document.getElementById('formatBtn');
+      const compressBtn = document.getElementById('compressBtn');
+      const validateBtn = document.getElementById('validateBtn');
+      const toTsBtn = document.getElementById('toTsBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const copyTsBtn = document.getElementById('copyTsBtn');
+
+      function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast show' + (type ? ' ' + type : '');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function highlightJson(jsonString) {
+        if (!jsonString || jsonString.trim() === '') return '';
+
+        let escaped = escapeHtml(jsonString);
+
+        escaped = escaped.replace(/&lt;(\/?script)/gi, '&lt;$1');
+
+        escaped = escaped.replace(
+          /"([^"\\]|\\.)*"(?=\s*:)/g,
+          '<span class="json-key">"$&"</span>'.replace('"$&"', '$&')
+        );
+
+        escaped = escaped.replace(
+          /("(?:[^"\\]|\\.)*")\s*:/g,
+          '<span class="json-key">$1</span><span class="json-colon">:</span>'
+        );
+
+        escaped = escaped.replace(
+          /:\s*("(?:[^"\\]|\\.)*")/g,
+          ': <span class="json-string">$1</span>'
+        );
+
+        escaped = escaped.replace(
+          /:\s*(-?\d+\.?\d*([eE][+-]?\d+)?)/g,
+          ': <span class="json-number">$1</span>'
+        );
+
+        escaped = escaped.replace(
+          /:\s*(true|false)/g,
+          ': <span class="json-boolean">$1</span>'
+        );
+
+        escaped = escaped.replace(
+          /:\s*(null)/g,
+          ': <span class="json-null">$1</span>'
+        );
+
+        escaped = escaped.replace(
+          /([{}\[\]])/g,
+          '<span class="json-bracket">$1</span>'
+        );
+
+        escaped = escaped.replace(
+          /,/g,
+          '<span class="json-comma">,</span>'
+        );
+
+        return escaped;
+      }
+
+      function highlightTs(tsString) {
+        if (!tsString) return '';
+
+        let result = escapeHtml(tsString);
+
+        result = result.replace(
+          /\b(interface|type|export|readonly|optional|enum)\b/g,
+          '<span class="ts-keyword">$1</span>'
+        );
+
+        result = result.replace(
+          /\b(string|number|boolean|any|void|never|unknown|object|bigint|symbol)\b/g,
+          '<span class="ts-type">$1</span>'
+        );
+
+        result = result.replace(
+          /:\s*([A-Z][a-zA-Z0-9]*)/g,
+          ': <span class="ts-type">$1</span>'
+        );
+
+        result = result.replace(
+          /([a-zA-Z_][a-zA-Z0-9_]*)\s*(\?)?\s*:/g,
+          '<span class="ts-property">$1</span>$2:'
+        );
+
+        result = result.replace(
+          /(\/\/.*$)/gm,
+          '<span class="ts-comment">$1</span>'
+        );
+
+        return result;
+      }
+
+      function parseJson(str) {
+        try {
+          return JSON.parse(str);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function updateStats(input, output) {
+        const inputVal = input.value;
+        charCount.textContent = inputVal.length;
+        lineCount.textContent = inputVal ? inputVal.split('\n').length : 0;
+
+        const outputVal = output.value;
+        formattedCharCount.textContent = outputVal ? outputVal.length : 0;
+      }
+
+      function updateInputHighlight() {
+        const value = jsonInput.value;
+        inputHighlight.innerHTML = highlightJson(value);
+        updateStats(jsonInput, jsonOutput);
+
+        const parsed = parseJson(value);
+        if (value.trim() === '') {
+          inputStatus.textContent = '待输入';
+          inputStatus.className = 'status-badge status-empty';
+          inputError.classList.remove('show');
+        } else if (parsed !== null) {
+          inputStatus.textContent = '✓ 有效 JSON';
+          inputStatus.className = 'status-badge status-valid';
+          inputError.classList.remove('show');
+        } else {
+          const errorMatch = value.match(/position (\d+)/);
+          let errorMsg = '✗ 无效 JSON';
+          if (errorMatch) {
+            const pos = parseInt(errorMatch[1]);
+            const lines = value.substring(0, pos).split('\n');
+            errorMsg += ` (行 ${lines.length})`;
+          }
+          inputStatus.textContent = errorMsg;
+          inputStatus.className = 'status-badge status-invalid';
+
+          try {
+            JSON.parse(value);
+          } catch (e) {
+            inputError.textContent = '❌ ' + e.message;
+            inputError.classList.add('show');
+          }
+        }
+      }
+
+      function formatJson() {
+        const value = jsonInput.value.trim();
+        if (!value) {
+          showToast('⛔ 请先输入 JSON 数据', 'error');
+          return;
+        }
+
+        const parsed = parseJson(value);
+        if (parsed === null) {
+          showToast('❌ JSON 格式错误，无法格式化', 'error');
+          return;
+        }
+
+        const formatted = JSON.stringify(parsed, null, 2);
+        jsonOutput.value = formatted;
+        outputHighlight.innerHTML = highlightJson(formatted);
+        outputStatus.textContent = '✓ 已格式化';
+        outputStatus.className = 'status-badge status-valid';
+        updateStats(jsonInput, jsonOutput);
+        showToast('✨ 格式化成功', 'success');
+      }
+
+      function compressJson() {
+        const value = jsonInput.value.trim();
+        if (!value) {
+          showToast('⛔ 请先输入 JSON 数据', 'error');
+          return;
+        }
+
+        const parsed = parseJson(value);
+        if (parsed === null) {
+          showToast('❌ JSON 格式错误，无法压缩', 'error');
+          return;
+        }
+
+        const compressed = JSON.stringify(parsed);
+        jsonOutput.value = compressed;
+        outputHighlight.innerHTML = highlightJson(compressed);
+        outputStatus.textContent = '✓ 已压缩';
+        outputStatus.className = 'status-badge status-valid';
+        updateStats(jsonInput, jsonOutput);
+        showToast('🗜️ 压缩成功', 'success');
+      }
+
+      function validateJson() {
+        const value = jsonInput.value.trim();
+        if (!value) {
+          showToast('⛔ 请先输入 JSON 数据', 'error');
+          return;
+        }
+
+        const parsed = parseJson(value);
+        if (parsed !== null) {
+          const keys = Object.keys(parsed).length;
+          const type = Array.isArray(parsed) ? '数组' : '对象';
+          showToast(`✓ 有效 JSON (${type}, ${keys} 个属性)`, 'success');
+        } else {
+          showToast('❌ JSON 格式错误', 'error');
+        }
+      }
+
+      function jsonToTs(json, name = 'Root') {
+        if (json === null) return 'type ' + name + ' = null;\n';
+
+        if (Array.isArray(json)) {
+          if (json.length === 0) {
+            return 'type ' + name + ' = unknown[];\n';
+          }
+
+          const types = new Set();
+          json.forEach(item => {
+            if (typeof item === 'object' && item !== null) {
+              const itemType = Array.isArray(item) ? 'any[]' : inferType(item);
+              types.add(itemType);
+            } else {
+              types.add(typeof item);
+            }
+          });
+
+          if (types.size === 1) {
+            const onlyType = [...types][0];
+            if (onlyType === 'object') {
+              const interfaceName = capitalize(name) + 'Item';
+              const result = jsonToTsInterface(json[0], interfaceName);
+              return result + '\ntype ' + name + ' = ' + interfaceName + '[];\n';
+            }
+            return 'type ' + name + ' = (' + [...types].join(' | ') + ')[];\n';
+          }
+
+          return 'type ' + name + ' = (' + [...types].join(' | ') + ')[];\n';
+        }
+
+        return jsonToTsInterface(json, name);
+      }
+
+      function jsonToTsInterface(obj, name) {
+        if (typeof obj !== 'object' || obj === null) {
+          return 'type ' + name + ' = unknown;\n';
+        }
+
+        const lines = ['export interface ' + name + ' {'];
+        const entries = Object.entries(obj);
+
+        entries.forEach(([key, value], index) => {
+          const isLast = index === entries.length - 1;
+          const optional = value === null || value === undefined ? '?' : '';
+          const type = inferTypeName(value, key);
+
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            const childName = capitalize(key);
+            lines.push('  ' + key + optional + ': ' + childName + ';');
+            lines.push('');
+            lines.unshift(jsonToTsInterface(value, childName).trim() + '\n');
+          } else if (Array.isArray(value)) {
+            const itemType = inferArrayItemType(value, key);
+            lines.push('  ' + key + optional + ': ' + itemType + ';');
+          } else {
+            lines.push('  ' + key + optional + ': ' + type + ';');
+          }
+        });
+
+        lines.push('}');
+        return lines.join('\n');
+      }
+
+      function inferType(value) {
+        if (value === null) return 'null';
+        if (Array.isArray(value)) return 'unknown[]';
+        return typeof value;
+      }
+
+      function inferTypeName(value, key) {
+        if (value === null) return 'null';
+        if (Array.isArray(value)) {
+          if (value.length === 0) return 'unknown[]';
+          const itemTypes = new Set(value.map(v => inferTypeName(v, key)));
+          if (itemTypes.size === 1) {
+            const type = [...itemTypes][0];
+            return type + '[]';
+          }
+          return '(' + [...itemTypes].join(' | ') + ')[]';
+        }
+        if (typeof value === 'object') {
+          return capitalize(key);
+        }
+        return typeof value;
+      }
+
+      function inferArrayItemType(arr, key) {
+        if (arr.length === 0) return 'unknown[]';
+
+        const types = new Set();
+        arr.forEach(item => {
+          if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
+            types.add(capitalize(key) + 'Item');
+          } else {
+            types.add(inferType(item));
+          }
+        });
+
+        if (types.size === 1) {
+          const type = [...types][0];
+          if ([...types][0] !== 'object') {
+            return type + '[]';
+          }
+          const interfaceName = capitalize(key) + 'Item';
+          return interfaceName + '[]';
+        }
+
+        return '(' + [...types].join(' | ') + ')[]';
+      }
+
+      function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1).replace(/[_\-](\w)/g, (_, c) => c.toUpperCase());
+      }
+
+      function convertToTs() {
+        const value = jsonInput.value.trim();
+        if (!value) {
+          showToast('⛔ 请先输入 JSON 数据', 'error');
+          return;
+        }
+
+        const parsed = parseJson(value);
+        if (parsed === null) {
+          showToast('❌ JSON 格式错误，无法转换', 'error');
+          return;
+        }
+
+        const tsCode = jsonToTs(parsed);
+        tsOutput.innerHTML = highlightTs(tsCode);
+        tsSection.style.display = 'block';
+        showToast('📄 TypeScript Interface 生成成功', 'success');
+      }
+
+      async function copyToClipboard(text) {
+        if (!text) {
+          showToast('📭 没有内容可复制', 'error');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 复制成功', 'success');
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('📋 复制成功', 'success');
+        }
+      }
+
+      function clearAll() {
+        jsonInput.value = '';
+        jsonOutput.value = '';
+        inputHighlight.innerHTML = '';
+        outputHighlight.innerHTML = '';
+        tsOutput.innerHTML = '';
+        tsSection.style.display = 'none';
+        inputError.classList.remove('show');
+        inputStatus.textContent = '待输入';
+        inputStatus.className = 'status-badge status-empty';
+        outputStatus.textContent = '无';
+        outputStatus.className = 'status-badge status-empty';
+        updateStats(jsonInput, jsonOutput);
+        showToast('🗑️ 已清空');
+      }
+
+      function loadSample() {
+        const sampleJson = {
+          "name": "DevDash",
+          "version": "1.3.0",
+          "author": {
+            "name": "DevDash Team",
+            "email": "team@devdash.com",
+            "website": "https://devdash.com"
+          },
+          "features": [
+            "plugin-system",
+            "theme-support",
+            "widget-dashboard",
+            "clipboard-manager"
+          ],
+          "config": {
+            "theme": "dark",
+            "language": "zh-CN",
+            "autoUpdate": true,
+            "maxPlugins": 100,
+            "timeout": null
+          },
+          "plugins": [
+            {
+              "id": "tool-json-formatter",
+              "name": "JSON 格式化",
+              "enabled": true,
+              "settings": {
+                "indentSize": 2,
+                "theme": "monokai"
+              }
+            },
+            {
+              "id": "tool-base64",
+              "name": "Base64 转换",
+              "enabled": true,
+              "settings": null
+            }
+          ],
+          "statistics": {
+            "totalDownloads": 15420,
+            "activeUsers": 3421,
+            "rating": 4.8
+          }
+        };
+
+        jsonInput.value = JSON.stringify(sampleJson);
+        updateInputHighlight();
+        showToast('📝 示例已加载');
+      }
+
+      jsonInput.addEventListener('input', updateInputHighlight);
+      jsonInput.addEventListener('scroll', function() {
+        inputHighlight.scrollTop = jsonInput.scrollTop;
+        inputHighlight.scrollLeft = jsonInput.scrollLeft;
+      });
+
+      jsonOutput.addEventListener('input', function() {
+        outputHighlight.innerHTML = highlightJson(jsonOutput.value);
+        updateStats(jsonInput, jsonOutput);
+      });
+      jsonOutput.addEventListener('scroll', function() {
+        outputHighlight.scrollTop = jsonOutput.scrollTop;
+        outputHighlight.scrollLeft = jsonOutput.scrollLeft;
+      });
+
+      formatBtn.addEventListener('click', formatJson);
+      compressBtn.addEventListener('click', compressJson);
+      validateBtn.addEventListener('click', validateJson);
+      toTsBtn.addEventListener('click', convertToTs);
+      copyBtn.addEventListener('click', () => copyToClipboard(jsonOutput.value));
+      clearBtn.addEventListener('click', clearAll);
+      sampleBtn.addEventListener('click', loadSample);
+      copyTsBtn.addEventListener('click', () => copyToClipboard(tsOutput.textContent));
+
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          formatJson();
+        }
+        if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+          e.preventDefault();
+          compressJson();
+        }
+      });
+
+      jsonInput.addEventListener('dblclick', function() {
+        if (jsonInput.value.trim()) {
+          formatJson();
+        }
+      });
+
+      updateInputHighlight();
+    })();
+  </script>
+</body>
+</html>

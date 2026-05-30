@@ -1,0 +1,11 @@
+{
+  "id": "tool.regex-tester",
+  "name": "正则表达式测试器",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "正则表达式可视化测试平台，支持实时高亮匹配结果和常用正则库",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

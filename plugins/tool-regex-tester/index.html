@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正则表达式可视化测试平台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      box-sizing: border-box;
+      background-color: #f0f0f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* 美化滚动条 - 细线条风格 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #9b59b6, #8e44ad);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #8e44ad, #7d3c98);
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #9b59b6 #f1f1f1;
+    }
+
+    .container {
+      padding: 20px;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      overflow: auto;
+    }
+
+    .plugin-container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 28px 32px;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+      color: #2c3e4f;
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      border-left: 5px solid #9b59b6;
+      padding-left: 18px;
+    }
+
+    .subhead {
+      color: #4a627a;
+      margin-left: 23px;
+      margin-bottom: 0;
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    .regex-input-section {
+      background: #f8f4fc;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid #e8dff0;
+    }
+
+    .regex-label {
+      font-weight: 500;
+      color: #6c3483;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .regex-input-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .regex-input-container {
+      flex: 1;
+      min-width: 300px;
+      position: relative;
+    }
+
+    .regex-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      background: #ffffff;
+      border: 2px solid #d5c4e3;
+      border-radius: 16px;
+      outline: none;
+      transition: 0.2s;
+      color: #2c3e4f;
+    }
+
+    .regex-input:focus {
+      border-color: #9b59b6;
+      box-shadow: 0 0 0 4px rgba(155, 89, 182, 0.15);
+      background: #fff;
+    }
+
+    .regex-input.error {
+      border-color: #e74c3c;
+      background: #fff5f5;
+    }
+
+    .flags-container {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flag-btn {
+      padding: 10px 16px;
+      border: 2px solid #d5c4e3;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #6c3483;
+      transition: 0.2s;
+      user-select: none;
+    }
+
+    .flag-btn:hover {
+      background: #f3eaf8;
+      border-color: #9b59b6;
+    }
+
+    .flag-btn.active {
+      background: #9b59b6;
+      border-color: #8e44ad;
+      color: white;
+    }
+
+    .flag-btn .flag-desc {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      margin-left: 4px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid #b8d4e8;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(91, 155, 213, 0.2);
+    }
+
+    .btn-primary {
+      background: #9b59b6;
+      border-color: #8e44ad;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #8e44ad;
+    }
+
+    .btn-success {
+      background: #27ae60;
+      border-color: #229954;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #229954;
+    }
+
+    .btn-warning {
+      background: #e67e22;
+      border-color: #d35400;
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background: #d35400;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      flex: 1 1 500px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+      border: 1px solid #e8eef4;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 2px dashed #cce0ec;
+      padding-bottom: 10px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-weight: 500;
+      color: #1f3b4f;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .match-stats {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stat-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .stat-match {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .stat-no-match {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .stat-error {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .code-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .code-container {
+      position: relative;
+      width: 100%;
+      min-height: 250px;
+      background: #fafcff;
+      border: 2px solid #d5e2ed;
+      border-radius: 20px;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .code-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px;
+      overflow: auto;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: #142433;
+    }
+
+    .code-input {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 250px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      background: transparent;
+      border: none;
+      resize: none;
+      outline: none;
+      color: transparent;
+      caret-color: #2c5a8a;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-sizing: border-box;
+    }
+
+    .code-input::placeholder {
+      color: #a0b0c0;
+    }
+
+    .match-highlight {
+      background-color: #ffeb3b;
+      border-radius: 3px;
+      padding: 1px 2px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .match-highlight.group-1 { background-color: #ff9800; }
+    .match-highlight.group-2 { background-color: #4caf50; }
+    .match-highlight.group-3 { background-color: #2196f3; }
+    .match-highlight.group-4 { background-color: #e91e63; }
+    .match-highlight.group-5 { background-color: #9c27b0; }
+
+    .results-section {
+      background: #f8f9fa;
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid #e9ecef;
+    }
+
+    .results-header {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .matches-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .match-item {
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .match-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #dee2e6;
+    }
+
+    .match-index {
+      font-weight: 600;
+      color: #6c3483;
+      background: #f3eaf8;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .match-position {
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+
+    .match-value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      background: #f8f9fa;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      word-break: break-all;
+      color: #2c3e4f;
+    }
+
+    .group-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .group-item {
+      background: #e8f4fc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-label {
+      color: #6c757d;
+    }
+
+    .group-value {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: #2c5a8a;
+      font-weight: 500;
+    }
+
+    .no-matches {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    .library-section {
+      background: #fff8e1;
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 20px;
+      border: 1px solid #ffe082;
+    }
+
+    .library-header {
+      font-weight: 600;
+      color: #f57c00;
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .library-item {
+      background: white;
+      border: 1px solid #ffe082;
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .library-item:hover {
+      background: #fffde7;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 124, 0, 0.15);
+    }
+
+    .library-name {
+      font-weight: 600;
+      color: #e65100;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .library-pattern {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #6c3483;
+      background: #f3eaf8;
+      padding: 6px 10px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
+
+    .library-desc {
+      font-size: 0.8rem;
+      color: #6c757d;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #6c3483;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 28px -8px #4a235a;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      border: 1px solid #9b59b6;
+    }
+
+    .toast.show {
+      opacity: 1;
+      bottom: 36px;
+    }
+
+    .toast.success {
+      background: #27ae60;
+      border-color: #52b788;
+    }
+
+    .toast.error {
+      background: #c0392b;
+      border-color: #e74c3c;
+    }
+
+    hr {
+      border: 1px solid #d0dee9;
+      margin: 16px 0 10px 0;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #4d6f8b;
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    .error-message {
+      color: #c0392b;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #ffebee;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .plugin-container {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .main-content {
+        flex-direction: column;
+      }
+
+      .panel {
+        flex: 1 1 100%;
+      }
+
+      .regex-input-wrapper {
+        flex-direction: column;
+      }
+
+      .regex-input-container {
+        width: 100%;
+      }
+
+      .library-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="plugin-container">
+      <div class="header">
+        <h2>🔍 正则表达式可视化测试平台</h2>
+        <div class="subhead">实时匹配 · 可视化高亮 · 常用正则库</div>
+      </div>
+
+      <div class="regex-input-section">
+        <div class="regex-label">
+          <span>📝 正则表达式</span>
+        </div>
+        <div class="regex-input-wrapper">
+          <div class="regex-input-container">
+            <input
+              type="text"
+              id="regexInput"
+              class="regex-input"
+              placeholder="输入正则表达式，例如: \d+|[a-z]+"
+              spellcheck="false"
+            />
+          </div>
+          <div class="flags-container">
+            <button class="flag-btn active" data-flag="g" title="全局匹配">
+              g<span class="flag-desc">全局</span>
+            </button>
+            <button class="flag-btn" data-flag="i" title="忽略大小写">
+              i<span class="flag-desc">忽略大小写</span>
+            </button>
+            <button class="flag-btn" data-flag="m" title="多行模式">
+              m<span class="flag-desc">多行</span>
+            </button>
+            <button class="flag-btn" data-flag="s" title="单行模式（.匹配换行符）">
+              s<span class="flag-desc">单行</span>
+            </button>
+          </div>
+        </div>
+        <div id="errorMsg" class="error-message"></div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="testBtn">🔍 测试匹配</button>
+          <button class="btn btn-success" id="replaceBtn">🔄 替换</button>
+          <button class="btn" id="clearBtn">🗑️ 清空</button>
+          <button class="btn btn-warning" id="sampleBtn">📝 示例文本</button>
+        </div>
+      </div>
+
+      <div class="main-content">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>📝 测试文本</h3>
+            <div class="match-stats">
+              <span class="stat-badge stat-no-match" id="matchCount">0 个匹配</span>
+            </div>
+          </div>
+          <div class="code-wrapper">
+            <div class="code-container" id="testContainer">
+              <div class="code-highlight" id="testHighlight"></div>
+              <textarea
+                id="testInput"
+                class="code-input"
+                placeholder="输入测试文本..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>🎯 替换结果</h3>
+          </div>
+          <div class="code-wrapper">
+            <div class="code-container" id="replaceContainer">
+              <div class="code-highlight" id="replaceHighlight"></div>
+              <textarea
+                id="replaceInput"
+                class="code-input"
+                placeholder="替换文本（支持 $1, $2 等分组引用）..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-section" id="resultsSection">
+        <div class="results-header">
+          <span>📊 匹配结果详情</span>
+        </div>
+        <div class="matches-list" id="matchesList">
+          <div class="no-matches">
+            暂无匹配结果，请输入正则表达式和测试文本
+          </div>
+        </div>
+      </div>
+
+      <div class="library-section">
+        <div class="library-header">
+          <span>📚 常用正则表达式库</span>
+        </div>
+        <div class="library-grid" id="libraryGrid">
+        </div>
+      </div>
+
+      <hr />
+      <div class="hint">💡 提示: 点击常用正则库可快速加载，点击匹配结果可复制</div>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="toast">操作成功</div>
+
+  <script>
+    (function() {
+      const regexInput = document.getElementById('regexInput');
+      const testInput = document.getElementById('testInput');
+      const replaceInput = document.getElementById('replaceInput');
+      const testHighlight = document.getElementById('testHighlight');
+      const replaceHighlight = document.getElementById('replaceHighlight');
+      const matchCount = document.getElementById('matchCount');
+      const matchesList = document.getElementById('matchesList');
+      const errorMsg = document.getElementById('errorMsg');
+      const toast = document.getElementById('toastMsg');
+      const libraryGrid = document.getElementById('libraryGrid');
+
+      let activeFlags = new Set(['g']);
+
+      const regexLibrary = [
+        {
+          name: '📧 电子邮箱',
+          pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
+          desc: '匹配标准邮箱格式'
+        },
+        {
+          name: '📱 手机号码',
+          pattern: '1[3-9]\\d{9}',
+          desc: '匹配中国大陆手机号'
+        },
+        {
+          name: '🆔 身份证号',
+          pattern: '[1-9]\\d{5}(18|19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[\\dXx]',
+          desc: '匹配18位身份证号码'
+        },
+        {
+          name: '🔢 IP地址',
+          pattern: '(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)',
+          desc: '匹配IPv4地址'
+        },
+        {
+          name: '📦 URL地址',
+          pattern: 'https?://[\\w\\-.]+(:\\d+)?(/[\\w\\-./?%&=]*)?',
+          desc: '匹配HTTP/HTTPS URL'
+        },
+        {
+          name: '📅 日期格式',
+          pattern: '\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}',
+          desc: '匹配YYYY-MM-DD或YYYY/MM/DD'
+        },
+        {
+          name: '⏰ 时间格式',
+          pattern: '([01]?\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?',
+          desc: '匹配HH:MM:SS或HH:MM'
+        },
+        {
+          name: '💰 货币金额',
+          pattern: '¥?\\d+\\.?\\d*',
+          desc: '匹配货币数字'
+        },
+        {
+          name: '#️⃣ 井号标签',
+          pattern: '#[\\w\\u4e00-\\u9fa5]+',
+          desc: '匹配#话题标签'
+        },
+        {
+          name: '@👤 @用户名',
+          pattern: '@[\\w\\u4e00-\\u9fa5]+',
+          desc: '匹配@用户名'
+        },
+        {
+          name: '📞 国内电话',
+          pattern: '0\\d{2,3}[-\\s]?\\d{7,8}|1\\d{10}',
+          desc: '匹配座机和手机号'
+        },
+        {
+          name: '🏷️ 邮政编码',
+          pattern: '[1-9]\\d{5}',
+          desc: '匹配6位邮政编码'
+        },
+        {
+          name: '🚗 车牌号',
+          pattern: '[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领][A-Z][A-Z0-9]{4,5}[A-Z0-9挂学警港澳]',
+          desc: '匹配民用汽车号牌'
+        },
+        {
+          name: '🔤 中文汉字',
+          pattern: '[\\u4e00-\\u9fa5]+',
+          desc: '匹配中文字符'
+        },
+        {
+          name: '🔢 纯数字',
+          pattern: '\\d+',
+          desc: '匹配一串数字'
+        },
+        {
+          name: '🔤 英文字母',
+          pattern: '[a-zA-Z]+',
+          desc: '匹配英文字母'
+        },
+        {
+          name: '📝 中英混合',
+          pattern: '[a-zA-Z\\u4e00-\\u9fa5]+',
+          desc: '匹配中文或英文字母'
+        },
+        {
+          name: '🎯 双字节字符',
+          pattern: '[^\\x00-\\xff]+',
+          desc: '匹配双字节字符（含中文）'
+        }
+      ];
+
+      function initLibrary() {
+        libraryGrid.innerHTML = '';
+        regexLibrary.forEach((item, index) => {
+          const div = document.createElement('div');
+          div.className = 'library-item';
+          div.innerHTML = `
+            <div class="library-name">${item.name}</div>
+            <div class="library-pattern">${escapeHtml(item.pattern)}</div>
+            <div class="library-desc">${item.desc}</div>
+          `;
+          div.addEventListener('click', () => {
+            regexInput.value = item.pattern;
+            regexInput.focus();
+            runTest();
+            showToast(`已加载: ${item.name}`);
+          });
+          libraryGrid.appendChild(div);
+        });
+      }
+
+      function showToast(msg, type = '') {
+        toast.textContent = msg;
+        toast.className = 'toast show' + (type ? ' ' + type : '');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function updateHighlight() {
+        const text = testInput.value;
+        const regex = regexInput.value;
+        const flags = Array.from(activeFlags).join('');
+
+        if (!regex) {
+          testHighlight.textContent = text;
+          matchCount.textContent = '0 个匹配';
+          matchCount.className = 'stat-badge stat-no-match';
+          matchesList.innerHTML = '<div class="no-matches">暂无匹配结果，请输入正则表达式和测试文本</div>';
+          errorMsg.classList.remove('show');
+          regexInput.classList.remove('error');
+          return;
+        }
+
+        try {
+          const re = new RegExp(regex, flags);
+          const highlighted = highlightMatches(text, re);
+          testHighlight.innerHTML = highlighted;
+          errorMsg.classList.remove('show');
+          regexInput.classList.remove('error');
+        } catch (e) {
+          testHighlight.textContent = text;
+          errorMsg.textContent = '❌ ' + e.message;
+          errorMsg.classList.add('show');
+          regexInput.classList.add('error');
+          matchCount.textContent = '正则错误';
+          matchCount.className = 'stat-badge stat-error';
+          matchesList.innerHTML = '<div class="no-matches">正则表达式有错误，请检查语法</div>';
+        }
+      }
+
+      function highlightMatches(text, regex) {
+        let escaped = escapeHtml(text);
+        let matches = [];
+        let match;
+
+        const tempRegex = new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : regex.flags + 'g');
+        while ((match = tempRegex.exec(text)) !== null) {
+          matches.push({
+            value: match[0],
+            index: match.index,
+            length: match[0].length,
+            groups: match.slice(1)
+          });
+          if (!regex.flags.includes('g')) break;
+        }
+
+        if (matches.length === 0) {
+          return escaped;
+        }
+
+        matches.sort((a, b) => a.index - b.index);
+
+        let result = '';
+        let lastIndex = 0;
+
+        matches.forEach((m, i) => {
+          result += escapeHtml(text.substring(lastIndex, m.index));
+          result += `<span class="match-highlight" data-match="${i}">${escapeHtml(m.value)}</span>`;
+          lastIndex = m.index + m.length;
+        });
+        result += escapeHtml(text.substring(lastIndex));
+
+        return result;
+      }
+
+      function runTest() {
+        const text = testInput.value;
+        const regex = regexInput.value;
+        const flags = Array.from(activeFlags).join('');
+
+        if (!regex) {
+          showToast('⛔ 请先输入正则表达式', 'error');
+          return;
+        }
+
+        try {
+          const re = new RegExp(regex, flags);
+          const matches = [];
+          let match;
+
+          const tempRegex = new RegExp(regex.source, flags.includes('g') ? flags : flags + 'g');
+          while ((match = tempRegex.exec(text)) !== null) {
+            matches.push({
+              value: match[0],
+              index: match.index,
+              length: match[0].length,
+              groups: match.slice(1)
+            });
+            if (!flags.includes('g')) break;
+          }
+
+          if (matches.length > 0) {
+            matchCount.textContent = `${matches.length} 个匹配`;
+            matchCount.className = 'stat-badge stat-match';
+            renderMatches(matches);
+          } else {
+            matchCount.textContent = '0 个匹配';
+            matchCount.className = 'stat-badge stat-no-match';
+            matchesList.innerHTML = '<div class="no-matches">没有找到匹配项</div>';
+          }
+
+          updateReplace();
+          showToast(`找到 ${matches.length} 个匹配`, 'success');
+        } catch (e) {
+          showToast('❌ ' + e.message, 'error');
+        }
+      }
+
+      function renderMatches(matches) {
+        if (matches.length === 0) {
+          matchesList.innerHTML = '<div class="no-matches">没有找到匹配项</div>';
+          return;
+        }
+
+        matchesList.innerHTML = matches.map((m, i) => {
+          let groupsHtml = '';
+          if (m.groups.length > 0) {
+            const groupsList = m.groups.map((g, gi) => {
+              if (g !== undefined) {
+                return `<div class="group-item">
+                  <span class="group-label">分组 ${gi + 1}:</span>
+                  <span class="group-value">${escapeHtml(g)}</span>
+                </div>`;
+              }
+              return '';
+            }).filter(g => g).join('');
+            if (groupsList) {
+              groupsHtml = `<div class="group-list">${groupsList}</div>`;
+            }
+          }
+
+          return `<div class="match-item" data-index="${i}">
+            <div class="match-header">
+              <span class="match-index">匹配 #${i + 1}</span>
+              <span class="match-position">位置: ${m.index}-${m.index + m.length} (${m.length}字符)</span>
+            </div>
+            <div class="match-value">${escapeHtml(m.value)}</div>
+            ${groupsHtml}
+          </div>`;
+        }).join('');
+
+        document.querySelectorAll('.match-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const value = matches[parseInt(item.dataset.index)].value;
+            copyToClipboard(value);
+          });
+        });
+      }
+
+      function updateReplace() {
+        const text = testInput.value;
+        const regex = regexInput.value;
+        const replace = replaceInput.value;
+        const flags = Array.from(activeFlags).join('');
+
+        if (!regex || !text) {
+          replaceHighlight.textContent = replaceInput.value;
+          return;
+        }
+
+        try {
+          const re = new RegExp(regex, flags.includes('g') ? flags : flags + 'g');
+          const result = text.replace(re, replace);
+          replaceHighlight.textContent = result;
+        } catch (e) {
+          replaceHighlight.textContent = replaceInput.value;
+        }
+      }
+
+      function doReplace() {
+        const text = testInput.value;
+        const regex = regexInput.value;
+        const replace = replaceInput.value;
+        const flags = Array.from(activeFlags).join('');
+
+        if (!regex) {
+          showToast('⛔ 请先输入正则表达式', 'error');
+          return;
+        }
+
+        if (!text) {
+          showToast('⛔ 请先输入测试文本', 'error');
+          return;
+        }
+
+        try {
+          const re = new RegExp(regex, flags.includes('g') ? flags : flags + 'g');
+          const result = text.replace(re, replace);
+          testInput.value = result;
+          updateHighlight();
+          runTest();
+          showToast('🔄 替换成功', 'success');
+        } catch (e) {
+          showToast('❌ ' + e.message, 'error');
+        }
+      }
+
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 已复制到剪贴板', 'success');
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('📋 已复制到剪贴板', 'success');
+        }
+      }
+
+      function clearAll() {
+        regexInput.value = '';
+        testInput.value = '';
+        replaceInput.value = '';
+        testHighlight.textContent = '';
+        replaceHighlight.textContent = '';
+        matchCount.textContent = '0 个匹配';
+        matchCount.className = 'stat-badge stat-no-match';
+        matchesList.innerHTML = '<div class="no-matches">暂无匹配结果，请输入正则表达式和测试文本</div>';
+        errorMsg.classList.remove('show');
+        regexInput.classList.remove('error');
+        showToast('🗑️ 已清空');
+      }
+
+      function loadSample() {
+        const sampleText = `欢迎使用正则表达式测试平台！
+
+📧 联系方式: developer@example.com, support@company.cn
+📱 手机号码: 13812345678, 159-8888-7777
+🆔 身份证: 110101199003074517
+🔢 IP地址: 192.168.1.100, 10.0.0.1
+📦 网址: https://www.example.com, http://test.org/path
+📅 日期: 2024-01-15, 2024/02/20
+💰 价格: ¥99.99, $199.00, 88元
+#️⃣ 话题: #前端开发 #JavaScript
+@👤 用户: @张三 @李四
+
+其他示例:
+📞 电话: 010-12345678, 400-888-9999
+🏷️ 邮编: 100000
+🚗 车牌: 京A12345, 沪B67890
+🔤 中文: 你好世界`;
+
+        testInput.value = sampleText;
+        updateHighlight();
+        showToast('📝 示例文本已加载');
+      }
+
+      document.querySelectorAll('.flag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const flag = btn.dataset.flag;
+          if (activeFlags.has(flag)) {
+            activeFlags.delete(flag);
+            btn.classList.remove('active');
+          } else {
+            activeFlags.add(flag);
+            btn.classList.add('active');
+          }
+          updateHighlight();
+        });
+      });
+
+      regexInput.addEventListener('input', updateHighlight);
+      testInput.addEventListener('input', updateHighlight);
+      replaceInput.addEventListener('input', updateReplace);
+
+      testInput.addEventListener('scroll', function() {
+        testHighlight.scrollTop = testInput.scrollTop;
+        testHighlight.scrollLeft = testInput.scrollLeft;
+      });
+
+      replaceInput.addEventListener('scroll', function() {
+        replaceHighlight.scrollTop = replaceInput.scrollTop;
+        replaceHighlight.scrollLeft = replaceInput.scrollLeft;
+      });
+
+      document.getElementById('testBtn').addEventListener('click', runTest);
+      document.getElementById('replaceBtn').addEventListener('click', doReplace);
+      document.getElementById('clearBtn').addEventListener('click', clearAll);
+      document.getElementById('sampleBtn').addEventListener('click', loadSample);
+
+      document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          runTest();
+        }
+      });
+
+      initLibrary();
+    })();
+  </script>
+</body>
+</html>

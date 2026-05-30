@@ -1,0 +1,11 @@
+{
+  "id": "tool.markdown-pad",
+  "name": "Markdown 速记板",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "双栏 Markdown 编辑器，支持实时预览、PDF 和长图导出",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

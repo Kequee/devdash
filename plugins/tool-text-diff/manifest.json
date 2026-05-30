@@ -1,0 +1,11 @@
+{
+  "id": "tool.text-diff",
+  "name": "文本对比工具",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "文本对比工具，左右两侧粘贴代码或文本，自动高亮增、删、改的行，类似VSCode的diff视图",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools"
+}

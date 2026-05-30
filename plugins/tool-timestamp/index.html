@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>时间戳与时区转换器 · 可复制常用时间</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: #f0f0f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #3498db, #2980b9);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #2980b9, #1f6aa5);
+    }
+
+    .container {
+      padding: 20px;
+      width: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .plugin-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 32px;
+      padding: 28px 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.25rem;
+      font-weight: 500;
+      color: #2c3e4f;
+      font-size: 1.9rem;
+      letter-spacing: -0.3px;
+      border-left: 5px solid #3498db;
+      padding-left: 18px;
+    }
+    .subhead {
+      color: #4a627a;
+      margin-left: 23px;
+      margin-bottom: 0;
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+      border: 1px solid #e8eef4;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #cce0ec;
+    }
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: #1f3b4f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-badge {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: normal;
+      background: #e8f4fc;
+      color: #2c5a8a;
+    }
+    .input-group {
+      margin-bottom: 16px;
+    }
+    .input-label {
+      display: block;
+      font-weight: 500;
+      color: #4a627a;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .input-field {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      background: #fafcff;
+      border: 2px solid #d5e2ed;
+      border-radius: 12px;
+      outline: none;
+      transition: 0.2s;
+      color: #142433;
+    }
+    .input-field:focus {
+      border-color: #3498db;
+      box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+      background: #ffffff;
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .input-row .input-field {
+      flex: 1;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: 2px solid #b8d4e8;
+      background: white;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+    }
+    .btn-primary {
+      background: #3498db;
+      border-color: #2980b9;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    .btn-success {
+      background: #27ae60;
+      border-color: #229954;
+      color: white;
+    }
+    .btn-warning {
+      background: #e67e22;
+      border-color: #d35400;
+      color: white;
+    }
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .result-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-family: monospace;
+    }
+    .result-box .result-label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+    .result-box .result-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .result-item {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .result-item .label {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .result-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .timezone-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .timezone-item {
+      background: #f0f8ff;
+      border: 1px solid #d5e2ed;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .timezone-item:hover {
+      background: #e1effa;
+      border-color: #3498db;
+      transform: translateY(-2px);
+    }
+    .timezone-item .tz-name {
+      font-weight: 500;
+      color: #2c5a8a;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .timezone-item .tz-time {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #4a627a;
+    }
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .quick-btn {
+      padding: 6px 14px;
+      background: #e8f4fc;
+      border: 1px solid #b8d4e8;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #2c5a8a;
+    }
+    .quick-btn:hover {
+      background: #3498db;
+      color: white;
+      border-color: #3498db;
+    }
+    .clock-display {
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 20px;
+      color: white;
+      margin-bottom: 20px;
+    }
+    .clock-time {
+      font-size: 3rem;
+      font-weight: 700;
+      font-family: monospace;
+      letter-spacing: 2px;
+    }
+    .clock-date {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+    .diff-result {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .diff-title {
+      font-weight: 600;
+      color: #f57c00;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .diff-item {
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .diff-item .number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #e65100;
+    }
+    .diff-item .unit {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-top: 4px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #2c5a8a;
+      color: white;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 28px -8px #1a3a5a;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      border: 1px solid #8bb8d9;
+    }
+    .toast.show {
+      opacity: 1;
+      bottom: 36px;
+    }
+    .toast.success {
+      background: #27ae60;
+      border-color: #52b788;
+    }
+    .toast.error {
+      background: #c0392b;
+      border-color: #e74c3c;
+    }
+    hr {
+      margin: 16px 0 10px;
+      border: 1px solid #d0dee9;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #4d6f8b;
+      margin-top: 8px;
+      text-align: right;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2c3e4f;
+      margin: 24px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .time-comparison {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    /* 可点击的快捷卡片样式 (手型+悬停反馈) */
+    .time-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 16px;
+      padding: 16px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .time-card:hover {
+      border-color: #3498db;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.25);
+      transform: translateY(-2px);
+      background-color: #f5faff;
+    }
+    .time-card .card-label {
+      font-size: 0.85rem;
+      color: #6c757d;
+      margin-bottom: 8px;
+    }
+    .time-card .card-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      color: #2c3e4f;
+      word-break: break-all;
+    }
+    @media (max-width: 768px) {
+      .plugin-container { padding: 20px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .clock-time { font-size: 2rem; }
+      .result-grid { grid-template-columns: 1fr; }
+      .diff-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    #app {
+      width: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="container">
+    <div class="plugin-container">
+      <div class="header">
+        <h2>⏰ 时间戳与时区转换器</h2>
+        <div class="subhead">毫秒/秒级转换 · 多时区查看 · 时间差计算 · 点击卡片复制时间戳</div>
+      </div>
+
+      <div class="clock-display">
+        <div class="clock-time">{{ currentTime }}</div>
+        <div class="clock-date">{{ currentDate }}</div>
+        <div class="clock-timezone">UTC{{ utcOffset }}</div>
+      </div>
+
+      <div class="main-grid">
+        <!-- 时间戳转换 -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 时间戳转换</span><span class="card-badge">{{ timestampUnit }}</span></div>
+          <div class="input-group">
+            <label class="input-label">输入时间戳</label>
+            <input type="text" class="input-field" v-model="inputTimestamp" @input="convertFromTimestamp" placeholder="输入毫秒或秒级时间戳...">
+          </div>
+          <div class="result-box" v-if="convertedDate">
+            <div class="result-label">转换为日期时间</div>
+            <div class="result-value">{{ convertedDate }}</div>
+          </div>
+          <div class="result-grid" v-if="convertedDate">
+            <div class="result-item"><div class="label">年-月-日</div><div class="value">{{ dateParts.year }}-{{ dateParts.month }}-{{ dateParts.day }}</div></div>
+            <div class="result-item"><div class="label">时:分:秒</div><div class="value">{{ dateParts.hours }}:{{ dateParts.minutes }}:{{ dateParts.seconds }}</div></div>
+            <div class="result-item"><div class="label">星期</div><div class="value">{{ dateParts.weekday }}</div></div>
+            <div class="result-item"><div class="label">ISO格式</div><div class="value" style="font-size:0.8rem;">{{ isoDate }}</div></div>
+          </div>
+        </div>
+
+        <!-- 日期转时间戳 -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">📅 日期转时间戳</span><span class="card-badge">当前</span></div>
+          <div class="input-group">
+            <label class="input-label">选择日期和时间</label>
+            <input type="datetime-local" class="input-field" v-model="inputDate" @change="convertFromDate">
+          </div>
+          <div class="quick-actions">
+            <button class="quick-btn" @click="setQuickDate('now')">🕐 现在</button>
+            <button class="quick-btn" @click="setQuickDate('today')">📆 今天</button>
+            <button class="quick-btn" @click="setQuickDate('tomorrow')">➡️ 明天</button>
+            <button class="quick-btn" @click="setQuickDate('week')">📅 一周后</button>
+            <button class="quick-btn" @click="setQuickDate('month')">📆 一月后</button>
+          </div>
+          <div class="result-box" v-if="dateToTimestamp">
+            <div class="result-label">毫秒级时间戳</div>
+            <div class="result-value">{{ dateToTimestamp.milliseconds }}</div>
+            <div class="result-label" style="margin-top:12px;">秒级时间戳</div>
+            <div class="result-value">{{ dateToTimestamp.seconds }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 多时区 -->
+      <div class="section-title">🌍 多时区时间对比</div>
+      <div class="quick-actions">
+        <button class="btn btn-small btn-primary" @click="addTimezone('Asia/Shanghai')">🇨🇳 北京</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('Asia/Tokyo')">🇯🇵 东京</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('Asia/Seoul')">🇰🇷 首尔</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('America/New_York')">🇺🇸 纽约</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('America/Los_Angeles')">🇺🇸 洛杉矶</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('Europe/London')">🇬🇧 伦敦</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('Europe/Paris')">🇫🇷 巴黎</button>
+        <button class="btn btn-small btn-primary" @click="addTimezone('Australia/Sydney')">🇦🇺 悉尼</button>
+      </div>
+      <div class="timezone-grid">
+        <div v-for="(tz, index) in selectedTimezones" :key="tz.name" class="timezone-item" @click="removeTimezone(index)" title="点击移除">
+          <div class="tz-name">{{ tz.label }}</div>
+          <div class="tz-time">{{ tz.time }}</div>
+          <div class="tz-offset">{{ tz.offset }}</div>
+        </div>
+      </div>
+
+      <!-- 时间差计算 -->
+      <div class="section-title">⏱️ 时间差计算</div>
+      <div class="card">
+        <div class="input-row">
+          <div class="input-group" style="flex:1"><label class="input-label">时间 A</label><input type="datetime-local" class="input-field" v-model="diffDateA" @change="calculateDiff"></div>
+          <div class="input-group" style="flex:1"><label class="input-label">时间 B</label><input type="datetime-local" class="input-field" v-model="diffDateB" @change="calculateDiff"></div>
+        </div>
+        <div class="diff-result" v-if="timeDiff">
+          <div class="diff-title"><span>⏳ 时间差</span><span style="font-size:0.9rem;">({{ diffDirection }})</span></div>
+          <div class="diff-grid">
+            <div class="diff-item"><div class="number">{{ timeDiff.days }}</div><div class="unit">天</div></div>
+            <div class="diff-item"><div class="number">{{ timeDiff.hours }}</div><div class="unit">小时</div></div>
+            <div class="diff-item"><div class="number">{{ timeDiff.minutes }}</div><div class="unit">分钟</div></div>
+            <div class="diff-item"><div class="number">{{ timeDiff.seconds }}</div><div class="unit">秒</div></div>
+            <div class="diff-item"><div class="number">{{ timeDiff.milliseconds }}</div><div class="unit">毫秒</div></div>
+            <div class="diff-item"><div class="number" style="font-size:1.2rem;">{{ timeDiff.totalHours }}</div><div class="unit">总小时</div></div>
+          </div>
+        </div>
+        <div class="quick-actions" style="margin-top:16px;">
+          <button class="btn btn-small" @click="setDiffA('now')">🕐 A=现在</button>
+          <button class="btn btn-small" @click="setDiffB('now')">🕐 B=现在</button>
+          <button class="btn btn-small" @click="swapDiffDates">🔄 交换</button>
+          <button class="btn btn-small btn-warning" @click="clearDiff">🗑️ 清空</button>
+        </div>
+      </div>
+
+      <!-- 常用快捷时间 (点击即复制) -->
+      <div class="section-title">📌 常用快捷时间 (点击卡片复制)</div>
+      <div class="time-comparison">
+        <div class="time-card" @click="copyToClipboard(nowTimestamp.seconds, '当前秒级时间戳')"><div class="card-label">🕐 当前时间戳（秒）</div><div class="card-value">{{ nowTimestamp.seconds }}</div></div>
+        <div class="time-card" @click="copyToClipboard(nowTimestamp.milliseconds, '当前毫秒级时间戳')"><div class="card-label">🕐 当前时间戳（毫秒）</div><div class="card-value">{{ nowTimestamp.milliseconds }}</div></div>
+        <div class="time-card" @click="copyToClipboard(todayStart, '今天 00:00:00 秒')"><div class="card-label">📅 今天 00:00:00</div><div class="card-value">{{ todayStart }}</div></div>
+        <div class="time-card" @click="copyToClipboard(todayEnd, '今天 23:59:59 秒')"><div class="card-label">📅 今天 23:59:59</div><div class="card-value">{{ todayEnd }}</div></div>
+        <div class="time-card" @click="copyToClipboard(weekStart, '本周周一 00:00:00 秒')"><div class="card-label">📅 本周周一</div><div class="card-value">{{ weekStart }}</div></div>
+        <div class="time-card" @click="copyToClipboard(monthStart, '本月第一天 00:00:00 秒')"><div class="card-label">📅 本月第一天</div><div class="card-value">{{ monthStart }}</div></div>
+        <div class="time-card" @click="copyToClipboard(yearStart, '本年第一天 00:00:00 秒')"><div class="card-label">📅 本年第一天</div><div class="card-value">{{ yearStart }}</div></div>
+        <div class="time-card" @click="copyToClipboard(tomorrowStart, '明天 00:00:00 秒')"><div class="card-label">📅 明天 00:00:00</div><div class="card-value">{{ tomorrowStart }}</div></div>
+      </div>
+
+      <hr />
+      <div class="hint">💡 点击时区卡片移除 | 点击常用快捷时间卡片自动复制时间戳 | 页面支持滚动</div>
+    </div>
+  </div>
+  <div :class="['toast', toastType, { show: showToast }]">{{ toastMessage }}</div>
+</div>
+
+<script>
+  const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+
+  createApp({
+    setup() {
+      const inputTimestamp = ref('');
+      const inputDate = ref('');
+      const convertedDate = ref('');
+      const dateToTimestamp = ref(null);
+      const timestampUnit = ref('自动检测');
+      const diffDateA = ref('');
+      const diffDateB = ref('');
+      const timeDiff = ref(null);
+      const diffDirection = ref('');
+      const selectedTimezones = ref([]);
+      const showToast = ref(false);
+      const toastMessage = ref('');
+      const toastType = ref('');
+      let clockInterval = null;
+      const currentTime = ref('');
+      const currentDate = ref('');
+      const utcOffset = ref('');
+      const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+      const dateParts = computed(() => {
+        if (!convertedDate.value) return {};
+        const date = new Date(convertedDate.value);
+        return {
+          year: date.getFullYear(),
+          month: String(date.getMonth() + 1).padStart(2,'0'),
+          day: String(date.getDate()).padStart(2,'0'),
+          hours: String(date.getHours()).padStart(2,'0'),
+          minutes: String(date.getMinutes()).padStart(2,'0'),
+          seconds: String(date.getSeconds()).padStart(2,'0'),
+          weekday: weekdays[date.getDay()]
+        };
+      });
+      const isoDate = computed(() => convertedDate.value ? new Date(convertedDate.value).toISOString() : '');
+      const nowTimestamp = computed(() => {
+        const now = Date.now();
+        return { seconds: Math.floor(now/1000), milliseconds: now };
+      });
+      const getStartOfDay = (date) => { const d=new Date(date); d.setHours(0,0,0,0); return d; };
+      const getEndOfDay = (date) => { const d=new Date(date); d.setHours(23,59,59,999); return d; };
+      const formatTimestamp = (date) => Math.floor(date.getTime()/1000).toString();
+      const todayStart = computed(() => formatTimestamp(getStartOfDay(new Date())));
+      const todayEnd = computed(() => formatTimestamp(getEndOfDay(new Date())));
+      const tomorrowStart = computed(() => { const t=new Date(); t.setDate(t.getDate()+1); return formatTimestamp(getStartOfDay(t)); });
+      const weekStart = computed(() => {
+        const d=new Date(); const day=d.getDay(); const diff=d.getDate()-day+(day===0?-6:1);
+        d.setDate(diff); return formatTimestamp(getStartOfDay(d));
+      });
+      const monthStart = computed(() => { const d=new Date(); d.setDate(1); return formatTimestamp(getStartOfDay(d)); });
+      const yearStart = computed(() => { const d=new Date(); d.setMonth(0,1); return formatTimestamp(getStartOfDay(d)); });
+
+      function updateClock() {
+        const now = new Date();
+        currentTime.value = now.toLocaleTimeString('zh-CN', { hour12: false });
+        currentDate.value = now.toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+        const offset = -now.getTimezoneOffset();
+        const sign = offset>=0 ? '+' : '-';
+        const hours = Math.floor(Math.abs(offset)/60);
+        const minutes = Math.abs(offset)%60;
+        utcOffset.value = sign + String(hours).padStart(2,'0') + ':' + String(minutes).padStart(2,'0');
+      }
+      function convertFromTimestamp() {
+        const input = inputTimestamp.value.trim();
+        if(!input) { convertedDate.value=''; timestampUnit.value='自动检测'; return; }
+        let ts = parseInt(input);
+        if(isNaN(ts)) { showToastMessage('请输入有效时间戳','error'); return; }
+        if(input.length<=10) { timestampUnit.value='秒级'; ts*=1000; } else { timestampUnit.value='毫秒级'; }
+        const date = new Date(ts);
+        if(isNaN(date.getTime())) { showToastMessage('时间戳超出范围','error'); return; }
+        convertedDate.value = date.toLocaleString('zh-CN');
+      }
+      function convertFromDate() {
+        if(!inputDate.value) { dateToTimestamp.value=null; return; }
+        const date = new Date(inputDate.value);
+        if(isNaN(date.getTime())) { showToastMessage('日期格式错误','error'); return; }
+        const ms = date.getTime();
+        dateToTimestamp.value = { milliseconds: ms, seconds: Math.floor(ms/1000) };
+      }
+      function setQuickDate(type) {
+        const now = new Date();
+        let target;
+        if(type==='now') target=now;
+        else if(type==='today') target=getStartOfDay(now);
+        else if(type==='tomorrow') { target=getStartOfDay(now); target.setDate(target.getDate()+1); }
+        else if(type==='week') { target=new Date(now); target.setDate(target.getDate()+7); }
+        else { target=new Date(now); target.setMonth(target.getMonth()+1); }
+        inputDate.value = formatLocalDatetime(target);
+        convertFromDate();
+        showToastMessage('已设置快捷时间','success');
+      }
+      function formatLocalDatetime(date) {
+        const y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,'0'), d=String(date.getDate()).padStart(2,'0');
+        const h=String(date.getHours()).padStart(2,'0'), mi=String(date.getMinutes()).padStart(2,'0'), s=String(date.getSeconds()).padStart(2,'0');
+        return `${y}-${m}-${d}T${h}:${mi}:${s}`;
+      }
+      function addTimezone(tzName) {
+        if(selectedTimezones.value.find(t=>t.name===tzName)) { showToastMessage('该时区已添加','error'); return; }
+        const labels = { 'Asia/Shanghai':'🇨🇳 北京','Asia/Tokyo':'🇯🇵 东京','Asia/Seoul':'🇰🇷 首尔','America/New_York':'🇺🇸 纽约','America/Los_Angeles':'🇺🇸 洛杉矶','Europe/London':'🇬🇧 伦敦','Europe/Paris':'🇫🇷 巴黎','Australia/Sydney':'🇦🇺 悉尼' };
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('zh-CN', { timeZone:tzName, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+        const offFmt = new Intl.DateTimeFormat('en', { timeZone:tzName, timeZoneName:'shortOffset' });
+        const parts = fmt.formatToParts(now);
+        const time = parts.find(p=>p.type==='hour').value+':'+parts.find(p=>p.type==='minute').value+':'+parts.find(p=>p.type==='second').value;
+        const offset = offFmt.formatToParts(now).find(p=>p.type==='timeZoneName')?.value || '';
+        selectedTimezones.value.push({ name:tzName, label:labels[tzName]||tzName, time, offset });
+        showToastMessage('已添加时区','success');
+      }
+      function removeTimezone(index) { selectedTimezones.value.splice(index,1); }
+      function calculateDiff() {
+        if(!diffDateA.value || !diffDateB.value) { timeDiff.value=null; return; }
+        const a=new Date(diffDateA.value), b=new Date(diffDateB.value);
+        const diff = Math.abs(a.getTime()-b.getTime());
+        diffDirection.value = a>=b ? 'B → A' : 'A → B';
+        const days = Math.floor(diff/(86400000));
+        const hours = Math.floor((diff%86400000)/3600000);
+        const minutes = Math.floor((diff%3600000)/60000);
+        const seconds = Math.floor((diff%60000)/1000);
+        const milliseconds = diff%1000;
+        const totalHours = (diff/3600000).toFixed(2);
+        timeDiff.value = { days, hours, minutes, seconds, milliseconds, totalHours };
+      }
+      function setDiffA(type) { if(type==='now'){ diffDateA.value=formatLocalDatetime(new Date()); calculateDiff(); } }
+      function setDiffB(type) { if(type==='now'){ diffDateB.value=formatLocalDatetime(new Date()); calculateDiff(); } }
+      function swapDiffDates() { const t=diffDateA.value; diffDateA.value=diffDateB.value; diffDateB.value=t; calculateDiff(); }
+      function clearDiff() { diffDateA.value=''; diffDateB.value=''; timeDiff.value=null; }
+      function showToastMessage(msg, type='') { toastMessage.value=msg; toastType.value=type; showToast.value=true; setTimeout(()=>showToast.value=false,2000); }
+      async function copyToClipboard(text, label) {
+        try {
+          await navigator.clipboard.writeText(String(text));
+          showToastMessage(`✅ 已复制: ${label || text}`, 'success');
+        } catch(e) {
+          const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+          showToastMessage(`📋 已复制: ${label || text}`, 'success');
+        }
+      }
+      function updateTimezoneTimes() {
+        selectedTimezones.value.forEach(tz=>{
+          const now=new Date();
+          const fmt=new Intl.DateTimeFormat('zh-CN',{ timeZone:tz.name, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+          const parts=fmt.formatToParts(now);
+          tz.time = parts.find(p=>p.type==='hour').value+':'+parts.find(p=>p.type==='minute').value+':'+parts.find(p=>p.type==='second').value;
+        });
+      }
+      onMounted(()=>{
+        updateClock();
+        clockInterval = setInterval(()=>{ updateClock(); updateTimezoneTimes(); },1000);
+        addTimezone('Asia/Shanghai'); addTimezone('America/New_York'); addTimezone('Europe/London');
+      });
+      onUnmounted(()=>{ if(clockInterval) clearInterval(clockInterval); });
+      return {
+        inputTimestamp, inputDate, convertedDate, dateToTimestamp, timestampUnit,
+        diffDateA, diffDateB, timeDiff, diffDirection, selectedTimezones,
+        showToast, toastMessage, toastType, currentTime, currentDate, utcOffset,
+        dateParts, isoDate, nowTimestamp, todayStart, todayEnd, tomorrowStart, weekStart, monthStart, yearStart,
+        convertFromTimestamp, convertFromDate, setQuickDate, addTimezone, removeTimezone,
+        calculateDiff, setDiffA, setDiffB, swapDiffDates, clearDiff, copyToClipboard
+      };
+    }
+  }).mount('#app');
+</script>
+</body>
+</html>

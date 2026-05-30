@@ -1,0 +1,10 @@
+{
+  "id": "tool.pomodoro",
+  "name": "番茄钟",
+  "description": "极简番茄工作法时钟 - 25分钟工作/5分钟休息，带轻柔白噪音背景音",
+  "version": "1.0.0",
+  "author": "DevDash Team",
+  "type": "tool",
+  "icon": "icon.svg",
+  "main": "index.html"
+}
