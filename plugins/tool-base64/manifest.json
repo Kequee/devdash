@@ -1,0 +1,7 @@
+{
+  "id": "tool.test.json",
+  "name": "JSON 工具",
+  "type": "tool",
+  "icon": "icon.png",
+  "main": "index.html"
+}

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>base64插件 · 内部页面</title>
+
+    <style>
+      /* 清除浏览器默认边距，让内容强制撑满整个屏幕 */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        box-sizing: border-box;
+        /* 如果你想让插件内部也是深色模式，加上这两句： */
+        /* background-color: #1e1e2e; */
+        /* color: white; */
+      }
+
+      /* 你的核心内容区可以加上一点内边距，防止贴边 */
+      .container {
+        padding: 20px;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+      }
+    </style>
+    <style>
+      /* 完全隔离的样式，只作用于这个内部页面 */
+      body {
+        background-color: #f0f0f0;
+        padding: 20px;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .plugin-container {
+        max-width: 1000px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 32px;
+        padding: 28px 32px;
+        box-shadow:
+          0 20px 40px rgba(0, 0, 0, 0.1),
+          0 4px 12px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      h2 {
+        margin-top: 0;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+        color: #2c3e4f;
+        font-size: 1.9rem;
+        letter-spacing: -0.3px;
+        border-left: 5px solid #7f9fb5;
+        padding-left: 18px;
+      }
+      .subhead {
+        color: #4a627a;
+        margin-left: 23px;
+        margin-bottom: 28px;
+        font-size: 1rem;
+        font-style: italic;
+      }
+      .converter-split {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .panel {
+        flex: 1 1 280px;
+        background: #ffffffd9;
+        backdrop-filter: blur(4px);
+        border-radius: 24px;
+        padding: 24px 20px;
+        box-shadow: 0 10px 20px -8px rgba(60, 80, 100, 0.15);
+        border: 1px solid #ffffff;
+      }
+      .panel h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 18px 0;
+        font-weight: 500;
+        color: #1f3b4f;
+        font-size: 1.3rem;
+        border-bottom: 2px dashed #b3c9db;
+        padding-bottom: 10px;
+      }
+      textarea {
+        width: 100%;
+        height: 180px;
+        padding: 16px 18px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        background: #fafcff;
+        border: 2px solid #d5e2ed;
+        border-radius: 20px;
+        resize: vertical;
+        box-sizing: border-box;
+        font-family: 'JetBrains Mono', 'Fira Code', monospace, system-ui;
+        transition: 0.2s;
+        outline: none;
+        color: #142433;
+      }
+      textarea:focus {
+        border-color: #8bb3d1;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px #e1effa;
+      }
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .btn {
+        background: white;
+        border: 1px solid #cbdae7;
+        padding: 8px 22px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1f4a6e;
+        cursor: pointer;
+        transition: 0.15s;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.02);
+      }
+      .btn-primary {
+        background: #e1effa;
+        border-color: #8bb0cc;
+        color: #10334b;
+        font-weight: 550;
+      }
+      .btn-primary:hover {
+        background: #cde4f5;
+        border-color: #6493b9;
+        transform: scale(0.98);
+      }
+      .btn:hover {
+        background: #f2f8ff;
+        border-color: #9bb7d1;
+      }
+      .swap-area {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 0 6px;
+      }
+      .swap-btn {
+        background: #ffffffb3;
+        backdrop-filter: blur(4px);
+        border: 1px solid white;
+        width: 54px;
+        height: 54px;
+        border-radius: 30px;
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 8px 16px -12px #20394e;
+        color: #1c4a6b;
+      }
+      .swap-btn:hover {
+        background: white;
+        transform: rotate(180deg);
+        box-shadow: 0 12px 24px -10px #2d577b;
+      }
+      .tool-footer {
+        margin-top: 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        background: #e7f0f7cc;
+        border-radius: 60px;
+        padding: 8px 18px 8px 24px;
+        backdrop-filter: blur(2px);
+        color: #2c577b;
+      }
+      .file-tip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .file-tip label {
+        background: #d3e2f0;
+        padding: 5px 18px;
+        border-radius: 30px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        border: 1px solid #aac3da;
+        transition: 0.1s;
+      }
+      .file-tip label:hover {
+        background: #c0d6ea;
+      }
+      #fileInput {
+        display: none;
+      }
+      .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: #183c53;
+        color: white;
+        padding: 10px 28px;
+        border-radius: 40px;
+        font-size: 0.95rem;
+        box-shadow: 0 12px 28px -8px #0e2e40;
+        opacity: 0;
+        transition: 0.2s;
+        pointer-events: none;
+        border: 1px solid #9bc3de;
+        z-index: 9999;
+      }
+      .toast.show {
+        opacity: 1;
+        bottom: 36px;
+      }
+      /* 完全符合内部页面风格, 并且额外干净 */
+      hr {
+        border: 1px solid #d0dee9;
+        margin: 16px 0 10px 0;
+      }
+      .hint {
+        font-size: 0.8rem;
+        color: #4d6f8b;
+        margin-top: 8px;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="plugin-container">
+      <h2>⏺️ base64 转换插件</h2>
+      <div class="subhead"></div>
+
+      <!-- 主转换区: 两栏 + 中间交换 -->
+      <div class="converter-split">
+        <!-- 左侧原文面板 -->
+        <div class="panel">
+          <h3>📄 原文 / 待编码</h3>
+          <textarea id="inputText" placeholder="拖放/粘贴文本"></textarea>
+          <div class="button-row">
+            <button class="btn" id="clearInputBtn">清空输入</button>
+            <button class="btn btn-primary" id="encodeBtn">编码 →</button>
+          </div>
+        </div>
+
+        <!-- 中间交换钮 -->
+        <div class="swap-area">
+          <div class="swap-btn" id="swapBtn" title="交换内容并自动转换">⇅</div>
+          <span style="font-size: 0.75rem; color: #587e9c; margin-top: 6px">互换</span>
+        </div>
+
+        <!-- 右侧base64面板 -->
+        <div class="panel">
+          <h3>🔐 Base64 / 解码结果</h3>
+          <textarea id="outputText" placeholder="Base64 字符串 ..." spellcheck="false"></textarea>
+          <div class="button-row">
+            <button class="btn" id="copyBtn">复制</button>
+            <button class="btn btn-primary" id="decodeBtn">← 解码</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部工具栏 (符合内部页面随意风格) -->
+      <div class="tool-footer">
+        <div class="file-tip">
+          <span>📁 加载文本文件</span>
+          <label for="fileInput">选择文件</label>
+          <input type="file" id="fileInput" accept="text/plain" />
+        </div>
+        <div style="display: flex; gap: 10px">
+          <button class="btn" id="clearAllBtn" style="background: transparent">全部清空</button>
+          <span style="color: #446688">| UTF-8</span>
+        </div>
+      </div>
+      <hr />
+      <div class="hint">⚡ 双击左侧编码 / 双击右侧解码</div>
+    </div>
+
+    <!-- 全局提示浮层 -->
+    <div id="toastMsg" class="toast">复制成功</div>
+
+    <script>
+      ;(function () {
+        // 所有逻辑完全封装在内部，不依赖外部
+        const inputText = document.getElementById('inputText')
+        const outputText = document.getElementById('outputText')
+        const encodeBtn = document.getElementById('encodeBtn')
+        const decodeBtn = document.getElementById('decodeBtn')
+        const swapBtn = document.getElementById('swapBtn')
+        const clearInputBtn = document.getElementById('clearInputBtn')
+        const clearAllBtn = document.getElementById('clearAllBtn')
+        const copyBtn = document.getElementById('copyBtn')
+        const fileInput = document.getElementById('fileInput')
+        const toast = document.getElementById('toastMsg')
+
+        // 轻提示函数
+        function showToast(msg = '✅ 已复制') {
+          toast.textContent = msg
+          toast.classList.add('show')
+          setTimeout(() => {
+            toast.classList.remove('show')
+          }, 1500)
+        }
+
+        // 编码 (文本→Base64)  UTF-8 安全
+        function encode(str) {
+          try {
+            return btoa(unescape(encodeURIComponent(str)))
+          } catch (e) {
+            return '[编码错误]'
+          }
+        }
+
+        // 解码 (Base64→文本)
+        function decode(base64) {
+          try {
+            const clean = base64.replace(/\s+/g, '')
+            return decodeURIComponent(escape(atob(clean)))
+          } catch (e) {
+            return '[无效的Base64]'
+          }
+        }
+
+        // 编码动作：左侧→右侧
+        function doEncode() {
+          const val = inputText.value
+          if (val === '') {
+            outputText.value = '[输入为空]'
+            return
+          }
+          outputText.value = encode(val)
+        }
+
+        // 解码动作: 优先使用右侧内容解码到左侧；如果右侧为空但左侧有内容，尝试把左侧当base64解码到右侧
+        function doDecode() {
+          const right = outputText.value
+          const left = inputText.value
+
+          if (right !== '') {
+            // 标准：右侧base64 -> 左侧原文
+            inputText.value = decode(right)
+          } else if (left !== '') {
+            // 右侧空，左侧有内容：尝试把左侧作为base64解码，结果显示在右侧（左侧保留原内容）
+            outputText.value = decode(left)
+          } else {
+            showToast('⛔ 没有内容可解码')
+          }
+        }
+
+        // 交换 + 智能转换：保持左侧为原文，右侧为其base64
+        function doSwap() {
+          const left = inputText.value
+          const right = outputText.value
+          // 先交换值
+          inputText.value = right
+          outputText.value = left
+
+          // 交换后，将新左侧（原右侧）作为原文重新编码到右侧
+          if (inputText.value !== '') {
+            outputText.value = encode(inputText.value)
+          } else {
+            // 如果新左侧为空，右侧可以保留刚交换过来的值（原来的左侧），但此时右侧可能不是base64格式
+            // 为了让关系清晰，把右侧置空也可以，但保留数据更友好。这里保留不动，但显示提示（可选）
+          }
+        }
+
+        // 清空输入（左侧）
+        function clearInput() {
+          inputText.value = ''
+        }
+
+        // 清空全部
+        function clearAll() {
+          inputText.value = ''
+          outputText.value = ''
+        }
+
+        // 复制右侧内容
+        async function copyOutput() {
+          const content = outputText.value
+          if (!content) {
+            showToast('📭 没有内容')
+            return
+          }
+          try {
+            await navigator.clipboard.writeText(content)
+            showToast('📋 复制成功')
+          } catch {
+            showToast('❌ 复制失败')
+          }
+        }
+
+        // 读取文件
+        fileInput.addEventListener('change', function (e) {
+          const file = e.target.files[0]
+          if (!file) return
+          const reader = new FileReader()
+          reader.onload = (ev) => {
+            inputText.value = ev.target.result
+            // 自动编码到右侧（贴心）
+            if (inputText.value) {
+              outputText.value = encode(inputText.value)
+            }
+            fileInput.value = '' // 允许重新选择同文件
+          }
+          reader.onerror = () => {
+            alert('读取失败')
+            fileInput.value = ''
+          }
+          reader.readAsText(file, 'UTF-8')
+        })
+
+        // 绑定事件
+        encodeBtn.addEventListener('click', doEncode)
+        decodeBtn.addEventListener('click', doDecode)
+        swapBtn.addEventListener('click', doSwap)
+        clearInputBtn.addEventListener('click', clearInput)
+        clearAllBtn.addEventListener('click', clearAll)
+        copyBtn.addEventListener('click', copyOutput)
+
+        // 双击左侧编码
+        inputText.addEventListener('dblclick', function () {
+          doEncode()
+          showToast('🔢 已编码 → 右侧')
+        })
+
+        // 双击右侧解码
+        outputText.addEventListener('dblclick', function () {
+          if (outputText.value) {
+            inputText.value = decode(outputText.value)
+            showToast('🔓 已解码到左侧')
+          } else {
+            showToast('⏳ 右侧无内容')
+          }
+        })
+
+        // 初始示例: 左侧有"Hello, 世界！"，自动计算右侧base64
+        window.addEventListener('DOMContentLoaded', () => {
+          if (inputText.value) {
+            outputText.value = encode(inputText.value)
+          }
+        })
+
+        // 附加一个小细节: 左侧内容改变时不自动编码，需要用户按按钮，这样更符合内部工具直觉
+      })()
+    </script>
+  </body>
+</html>

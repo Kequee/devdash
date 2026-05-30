@@ -1,0 +1,7 @@
+{
+  "id": "tool.minesweeper.json",
+  "name": "扫雷小游戏",
+  "type": "tool",
+  "icon": "icon.png",
+  "main": "index.html"
+}

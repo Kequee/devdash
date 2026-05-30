@@ -1,0 +1,8 @@
+{
+  "id": "polygon-graph-tool",
+  "name": "多边形图形工具",
+  "type": "tool",
+  "icon": "icon.png",
+  "description": "支持输入多个多边形顶点（逆时针），显示填充色，平移变换，计算重心及重心距离，重叠区域自动变色",
+  "main": "index.html"
+}

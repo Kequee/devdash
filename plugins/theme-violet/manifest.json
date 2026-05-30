@@ -1,0 +1,11 @@
+{
+  "id": "theme.violet",
+  "name": "暗夜紫罗兰",
+  "version": "1.0.0",
+  "type": "theme",
+  "description": "优雅的暗紫色主题，带来沉浸式的视觉体验",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "style": "theme.css",
+  "category": "themes"
+}

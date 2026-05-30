@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>照片信息提取器</title>
+    <!-- 引入 exifr 全功能库，用于读取 EXIF / XMP / IPTC 等元数据 -->
+    <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #f5f7fb;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Helvetica Neue',
+          sans-serif;
+        margin: 0;
+        padding: 24px;
+        color: #1e293b;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+
+      /* 头部 */
+      .header {
+        margin-bottom: 24px;
+      }
+
+      .header h1 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        margin: 0 0 0.25rem 0;
+      }
+
+      .header p {
+        color: #475569;
+        margin: 0;
+      }
+
+      /* 上传区域 */
+      .upload-area {
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        border: 2px dashed #cbd5e1;
+        transition: all 0.2s ease;
+        padding: 40px 24px;
+        text-align: center;
+        cursor: pointer;
+        margin-bottom: 32px;
+      }
+
+      .upload-area:hover,
+      .drag-over {
+        border-color: #3b82f6;
+        background: #eff6ff;
+      }
+
+      .upload-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+      }
+
+      .upload-btn {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        font-size: 1rem;
+        border-radius: 40px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 12px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .upload-btn:hover {
+        background: #2563eb;
+        transform: scale(0.98);
+      }
+
+      .file-hint {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: 12px;
+      }
+
+      /* 结果面板 */
+      .result-panel {
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        transition: 0.2s;
+        display: none;
+      }
+
+      .result-panel.show {
+        display: block;
+      }
+
+      /* 预览区 */
+      .preview-area {
+        background: #f8fafc;
+        padding: 24px;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .preview-img {
+        max-width: 100%;
+        max-height: 380px;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        object-fit: contain;
+      }
+
+      /* 信息卡片布局 */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+        padding: 24px;
+      }
+
+      .info-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid #eef2f6;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      }
+
+      .card-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        background: #f1f5f9;
+        padding: 14px 20px;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-title span:first-child {
+        font-size: 1.3rem;
+      }
+
+      .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .info-table tr {
+        border-bottom: 1px solid #f0f2f5;
+      }
+
+      .info-table tr:last-child {
+        border-bottom: none;
+      }
+
+      .info-table td {
+        padding: 12px 16px;
+        vertical-align: top;
+      }
+
+      .info-table td:first-child {
+        font-weight: 500;
+        color: #334155;
+        width: 38%;
+        background-color: #fefefe;
+      }
+
+      .info-table td:last-child {
+        color: #0f172a;
+        word-break: break-word;
+      }
+
+      .json-section {
+        margin: 8px 20px 24px 20px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 20px;
+      }
+
+      .json-toggle {
+        background: #f1f5f9;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: 0.2s;
+      }
+
+      .json-toggle:hover {
+        background: #e2e8f0;
+      }
+
+      .raw-json {
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 16px;
+        border-radius: 20px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        max-height: 360px;
+        margin-top: 12px;
+        display: none;
+      }
+
+      .raw-json.show {
+        display: block;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #3b82f6;
+        font-weight: 500;
+      }
+
+      .error-message {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 14px 20px;
+        border-radius: 20px;
+        margin: 16px 24px;
+      }
+
+      footer {
+        margin-top: 32px;
+        text-align: center;
+        font-size: 0.75rem;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📸 照片全息提取器</h1>
+        <p>分辨率 · 比例 · 文件信息 · EXIF · XMP · IPTC 等全部元数据</p>
+      </div>
+
+      <!-- 上传区域 -->
+      <div id="uploadZone" class="upload-area">
+        <div class="upload-icon">🖼️</div>
+        <div>点击或拖拽照片至此区域</div>
+        <button id="fileSelectBtn" class="upload-btn">选择照片文件</button>
+        <input type="file" id="fileInput" accept="image/*" style="display: none" />
+        <div class="file-hint">支持 JPG, PNG, WebP, HEIC, TIFF, GIF 等常见格式</div>
+      </div>
+
+      <!-- 结果展示区 -->
+      <div id="resultPanel" class="result-panel">
+        <div class="preview-area">
+          <img id="previewImage" class="preview-img" alt="预览图" />
+        </div>
+
+        <div class="info-grid">
+          <!-- 基本信息卡片 -->
+          <div class="info-card">
+            <div class="card-title"><span>📄</span> 文件信息</div>
+            <table class="info-table" id="fileInfoTable">
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- 图像技术卡片 -->
+          <div class="info-card">
+            <div class="card-title"><span>🖼️</span> 图像参数</div>
+            <table class="info-table" id="imageInfoTable">
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- 拍摄元数据卡片 (EXIF) -->
+          <div class="info-card">
+            <div class="card-title"><span>📷</span> 拍摄元数据</div>
+            <table class="info-table" id="exifInfoTable">
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 原始元数据 JSON 折叠区 (确保所有信息不遗漏) -->
+        <div class="json-section">
+          <button id="toggleRawJsonBtn" class="json-toggle">📋 显示完整原始元数据 (JSON)</button>
+          <pre id="rawJsonView" class="raw-json"></pre>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none"></div>
+      </div>
+      <footer>基于 exifr 引擎，深度提取照片内嵌的所有可读元数据</footer>
+    </div>
+
+    <script>
+      ;(function () {
+        // DOM 元素
+        const uploadZone = document.getElementById('uploadZone')
+        const fileInput = document.getElementById('fileInput')
+        const selectBtn = document.getElementById('fileSelectBtn')
+        const resultPanel = document.getElementById('resultPanel')
+        const previewImg = document.getElementById('previewImage')
+        const fileInfoTbody = document.querySelector('#fileInfoTable tbody')
+        const imageInfoTbody = document.querySelector('#imageInfoTable tbody')
+        const exifInfoTbody = document.querySelector('#exifInfoTable tbody')
+        const errorDiv = document.getElementById('errorMessage')
+        const toggleRawBtn = document.getElementById('toggleRawJsonBtn')
+        const rawJsonView = document.getElementById('rawJsonView')
+
+        let currentObjectUrl = null
+
+        // 辅助函数：清理预览URL
+        function revokePreviewUrl() {
+          if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl)
+            currentObjectUrl = null
+          }
+        }
+
+        // 显示错误信息
+        function showError(msg) {
+          errorDiv.textContent = msg
+          errorDiv.style.display = 'block'
+          resultPanel.classList.add('show')
+          setTimeout(() => {
+            errorDiv.style.display = 'none'
+          }, 5000)
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+          if (bytes === 0) return '0 B'
+          const k = 1024
+          const sizes = ['B', 'KB', 'MB', 'GB']
+          const i = Math.floor(Math.log(bytes) / Math.log(k))
+          return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+        }
+
+        // 格式化日期 (lastModified)
+        function formatDate(timestamp) {
+          if (!timestamp) return '未知'
+          const d = new Date(timestamp)
+          return d.toLocaleString()
+        }
+
+        // 计算最简整数比例 (如 16:9)
+        function simplifyRatio(w, h) {
+          const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b))
+          const divisor = gcd(w, h)
+          return `${w / divisor}:${h / divisor}`
+        }
+
+        // 提取并渲染所有信息
+        async function processImage(file) {
+          // 重置显示
+          errorDiv.style.display = 'none'
+          resultPanel.classList.remove('show')
+          revokePreviewUrl()
+
+          // 基本校验
+          if (!file.type.startsWith('image/')) {
+            showError('❌ 文件不是图片格式，请选择照片文件。')
+            return
+          }
+
+          // 1. 文件基础信息展示
+          const fileName = file.name
+          const fileSize = file.size
+          const fileType = file.type || '未知'
+          const lastModified = file.lastModified
+
+          // 填充文件信息表
+          fileInfoTbody.innerHTML = `
+        <tr><td>文件名</td><td>${escapeHtml(fileName)}</td></tr>
+        <tr><td>文件大小</td><td>${formatFileSize(fileSize)} (${fileSize} bytes)</td></tr>
+        <tr><td>MIME 类型</td><td>${escapeHtml(fileType)}</td></tr>
+        <tr><td>修改时间</td><td>${formatDate(lastModified)}</td></tr>
+      `
+
+          // 2. 图片预览 + 获取真实宽高 (自然尺寸)
+          const objectUrl = URL.createObjectURL(file)
+          currentObjectUrl = objectUrl
+          previewImg.src = objectUrl
+
+          // 等待图片加载完成获取宽高
+          let imgWidth = 0,
+            imgHeight = 0
+          try {
+            await new Promise((resolve, reject) => {
+              previewImg.onload = () => {
+                imgWidth = previewImg.naturalWidth
+                imgHeight = previewImg.naturalHeight
+                resolve()
+              }
+              previewImg.onerror = () => reject(new Error('图片加载失败'))
+            })
+          } catch (err) {
+            showError('图片无法预览或解析尺寸，可能文件损坏')
+            return
+          }
+
+          // 图像参数填充
+          const megapixels = ((imgWidth * imgHeight) / 1_000_000).toFixed(2)
+          const ratioDecimal = (imgWidth / imgHeight).toFixed(4)
+          const ratioSimple = simplifyRatio(imgWidth, imgHeight)
+          imageInfoTbody.innerHTML = `
+        <tr><td>分辨率 (宽×高)</td><td>${imgWidth} × ${imgHeight}</td></tr>
+        <tr><td>总像素</td><td>${(imgWidth * imgHeight).toLocaleString()} px (${megapixels} MP)</td></tr>
+        <tr><td>宽高比</td><td>${ratioSimple} (≈ ${ratioDecimal})</td></tr>
+        <tr><td>方向信息(EXIF)</td><td id="orientationHint">解析中…</td></tr>
+      `
+
+          // 3. 使用 exifr 提取所有元数据 (EXIF, XMP, IPTC, ICC等)
+          let metadata = {}
+          try {
+            metadata = await exifr.parse(file, {
+              translateKeys: true,
+              translateValues: true,
+              mergeOutput: true
+            })
+          } catch (e) {
+            console.warn('exifr解析出错', e)
+            metadata = {}
+          }
+
+          // 更新方向信息 (如果存在)
+          const orientationVal = metadata?.Orientation || metadata?.orientation
+          let orientationText = orientationVal ? `${orientationVal}` : '未记录'
+          if (orientationVal === 1) orientationText += ' (正常)'
+          else if (orientationVal === 3) orientationText += ' (旋转180°)'
+          else if (orientationVal === 6) orientationText += ' (顺时针旋转90°)'
+          else if (orientationVal === 8) orientationText += ' (逆时针旋转90°)'
+          document.getElementById('orientationHint').innerText = orientationText
+
+          // 4. 填充拍摄元数据表 (精选常用字段)
+          const exifMapping = {
+            Make: '相机厂商',
+            Model: '相机型号',
+            LensModel: '镜头型号',
+            ExposureTime: '曝光时间',
+            FNumber: '光圈值',
+            ISO: 'ISO 感光度',
+            FocalLength: '焦距',
+            ExposureCompensation: '曝光补偿',
+            DateTimeOriginal: '拍摄时间',
+            CreateDate: '创建时间',
+            Software: '软件',
+            Flash: '闪光灯',
+            WhiteBalance: '白平衡',
+            MeteringMode: '测光模式',
+            GPSLatitude: '纬度',
+            GPSLongitude: '经度',
+            GPSAltitude: '海拔',
+            Artist: '作者',
+            Copyright: '版权信息'
+          }
+          let exifRows = ''
+          let hasExifData = false
+          for (const [key, label] of Object.entries(exifMapping)) {
+            let val = metadata?.[key] ?? metadata?.[key.toLowerCase()]
+            if (val !== undefined && val !== null && val !== '') {
+              hasExifData = true
+              let displayVal = val
+              if (key === 'ExposureTime' && typeof val === 'number') {
+                displayVal = val < 0.3 ? `1/${Math.round(1 / val)} 秒` : `${val} 秒`
+              } else if (key === 'FNumber' && typeof val === 'number') {
+                displayVal = `f/${val}`
+              } else if (key === 'FocalLength' && typeof val === 'number') {
+                displayVal = `${val} mm`
+              } else if (key === 'GPSLatitude' && typeof val === 'number') {
+                displayVal = `${val.toFixed(6)}°`
+              } else if (key === 'GPSLongitude' && typeof val === 'number') {
+                displayVal = `${val.toFixed(6)}°`
+              } else if (val instanceof Date) {
+                displayVal = val.toLocaleString()
+              } else if (typeof val === 'object') {
+                displayVal = JSON.stringify(val)
+              }
+              exifRows += `<tr><td>${label}</td><td>${escapeHtml(String(displayVal))}</td></tr>`
+            }
+          }
+          if (!hasExifData) {
+            exifRows = `<tr><td colspan="2" style="text-align:center; color:#64748b;">未发现 EXIF / 拍摄元数据</td></tr>`
+          }
+          exifInfoTbody.innerHTML = exifRows
+
+          // 5. 原始元数据 JSON (展示全部)
+          let prettyJson = '无可用元数据'
+          if (metadata && Object.keys(metadata).length > 0) {
+            // 避免显示巨大的 thumbnail 二进制，将其标记移除方便阅读
+            const cleanMeta = { ...metadata }
+            if (cleanMeta.Thumbnail) cleanMeta.Thumbnail = '[Thumbnail 二进制数据]'
+            if (cleanMeta.thumbnail) cleanMeta.thumbnail = '[Thumbnail 数据]'
+            prettyJson = JSON.stringify(cleanMeta, null, 2)
+          } else {
+            prettyJson = '{}   // 该图片未嵌入任何 EXIF/XMP 元数据'
+          }
+          rawJsonView.textContent = prettyJson
+
+          // 显示结果面板
+          resultPanel.classList.add('show')
+        }
+
+        // 辅助函数: 防XSS
+        function escapeHtml(str) {
+          if (!str) return ''
+          return str
+            .replace(/[&<>]/g, function (m) {
+              if (m === '&') return '&amp;'
+              if (m === '<') return '&lt;'
+              if (m === '>') return '&gt;'
+              return m
+            })
+            .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function (c) {
+              return c
+            })
+        }
+
+        // 处理用户选择的文件
+        function handleFile(file) {
+          if (!file) return
+          processImage(file).catch((err) => {
+            console.error(err)
+            showError('解析时发生错误: ' + err.message)
+          })
+        }
+
+        // 文件选择器
+        selectBtn.addEventListener('click', (e) => {
+          e.stopPropagation()
+          fileInput.click()
+        })
+        fileInput.addEventListener('change', (e) => {
+          if (fileInput.files && fileInput.files.length > 0) {
+            handleFile(fileInput.files[0])
+          }
+        })
+
+        // 拖拽上传
+        uploadZone.addEventListener('dragover', (e) => {
+          e.preventDefault()
+          uploadZone.classList.add('drag-over')
+        })
+        uploadZone.addEventListener('dragleave', () => {
+          uploadZone.classList.remove('drag-over')
+        })
+        uploadZone.addEventListener('drop', (e) => {
+          e.preventDefault()
+          uploadZone.classList.remove('drag-over')
+          const files = e.dataTransfer.files
+          if (files && files.length > 0) {
+            const file = files[0]
+            if (file.type.startsWith('image/')) {
+              handleFile(file)
+            } else {
+              showError('请拖拽图片文件，不支持非图片格式')
+            }
+          }
+        })
+        // 点击区域也可触发
+        uploadZone.addEventListener('click', (e) => {
+          if (e.target === selectBtn || e.target.closest('.upload-btn')) return
+          fileInput.click()
+        })
+
+        // 原始 JSON 折叠开关
+        let jsonVisible = false
+        toggleRawBtn.addEventListener('click', () => {
+          jsonVisible = !jsonVisible
+          if (jsonVisible) {
+            rawJsonView.classList.add('show')
+            toggleRawBtn.innerHTML = '📄 隐藏原始元数据'
+          } else {
+            rawJsonView.classList.remove('show')
+            toggleRawBtn.innerHTML = '📋 显示完整原始元数据 (JSON)'
+          }
+        })
+      })()
+    </script>
+  </body>
+</html>

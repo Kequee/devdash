@@ -1,0 +1,22 @@
+{
+  "name": "devdash-native",
+  "version": "1.0.0",
+  "description": "DevDash C++ Native Core Modules",
+  "main": "index.cc",
+  "gypfile": true,
+  "scripts": {
+    "build": "node-gyp rebuild",
+    "build:debug": "node-gyp rebuild --debug",
+    "clean": "node-gyp clean",
+    "rebuild": "node-gyp rebuild"
+  },
+  "dependencies": {
+    "node-addon-api": "^8.0.0"
+  },
+  "devDependencies": {
+    "node-gyp": "^12.1.0"
+  },
+  "gypConfig": {
+    "msvs_version": "2026"
+  }
+}

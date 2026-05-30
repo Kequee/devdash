@@ -1,0 +1,13 @@
+{
+  "id": "widget.clock",
+  "name": "实时时钟",
+  "version": "1.0.0",
+  "type": "widget",
+  "description": "显示当前时间的桌面小组件",
+  "author": "DevDash Team",
+  "icon": "icon.png",
+  "widget": "widget.html",
+  "main": "widget.html",
+  "category": "widgets",
+  "style": "widget.css"
+}

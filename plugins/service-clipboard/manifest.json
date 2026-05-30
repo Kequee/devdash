@@ -1,0 +1,14 @@
+{
+  "id": "service.clipboard",
+  "name": "剪贴板管理器",
+  "version": "1.0.0",
+  "type": "service",
+  "description": "自动记录剪贴板历史，支持快捷粘贴",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "service.html",
+  "category": "services",
+  "permissions": {
+    "notifications": true
+  }
+}

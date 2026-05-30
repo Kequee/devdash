@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>剪贴板管理器</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        background: rgba(30, 30, 40, 0.95);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: #fff;
+        padding: 16px;
+        overflow: hidden;
+      }
+      .clipboard-panel {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 12px;
+      }
+      .panel-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #a78bfa;
+      }
+      .status-badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        background: rgba(74, 222, 128, 0.2);
+        color: #4ade80;
+        border-radius: 10px;
+      }
+      .clipboard-list {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .clipboard-item {
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .clipboard-item:hover {
+        background: rgba(167, 139, 250, 0.2);
+      }
+      .clipboard-content {
+        font-size: 13px;
+        color: #e0e0e0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .clipboard-time {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 4px;
+      }
+      .empty-state {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.4);
+        padding: 40px;
+      }
+      .empty-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="clipboard-panel">
+      <div class="panel-header">
+        <span class="panel-title">📋 剪贴板历史</span>
+        <span class="status-badge">● 运行中</span>
+      </div>
+      <div class="clipboard-list" id="clipboardList">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>暂无剪贴板记录</p>
+          <p style="font-size: 12px; margin-top: 4px">复制内容后将自动记录</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      ;(function () {
+        const clipboardHistory = []
+        const maxItems = 50
+
+        document.addEventListener('paste', async (e) => {
+          try {
+            const text = await navigator.clipboard.readText()
+            if (text && text.trim()) {
+              addToHistory(text)
+            }
+          } catch (err) {
+            console.log('无法读取剪贴板:', err)
+          }
+        })
+
+        function addToHistory(text) {
+          const item = {
+            id: Date.now(),
+            content: text.substring(0, 500),
+            time: new Date().toLocaleTimeString('zh-CN')
+          }
+
+          clipboardHistory.unshift(item)
+          if (clipboardHistory.length > maxItems) {
+            clipboardHistory.pop()
+          }
+
+          renderList()
+        }
+
+        function renderList() {
+          const list = document.getElementById('clipboardList')
+
+          if (clipboardHistory.length === 0) {
+            list.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <p>暂无剪贴板记录</p>
+              <p style="font-size: 12px; margin-top: 4px">复制内容后将自动记录</p>
+            </div>
+          `
+            return
+          }
+
+          list.innerHTML = clipboardHistory
+            .map(
+              (item) => `
+          <div class="clipboard-item" onclick="copyItem('${item.id}')">
+            <div class="clipboard-content">${escapeHtml(item.content)}</div>
+            <div class="clipboard-time">${item.time}</div>
+          </div>
+        `
+            )
+            .join('')
+        }
+
+        window.copyItem = async function (id) {
+          const item = clipboardHistory.find((i) => i.id === id)
+          if (item) {
+            await navigator.clipboard.writeText(item.content)
+          }
+        }
+
+        function escapeHtml(text) {
+          const div = document.createElement('div')
+          div.textContent = text
+          return div.innerHTML
+        }
+
+        renderList()
+      })()
+    </script>
+  </body>
+</html>

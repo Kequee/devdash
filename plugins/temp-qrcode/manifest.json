@@ -1,0 +1,12 @@
+{
+  "id": "tool.qrcode",
+  "name": "二维码生成器",
+  "version": "1.0.0",
+  "type": "tool",
+  "description": "快速生成二维码，支持自定义尺寸和颜色",
+  "author": "DevDash Team",
+  "icon": "icon.svg",
+  "main": "index.html",
+  "category": "tools",
+  "tags": ["utility", "qrcode", "generator"]
+}

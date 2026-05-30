@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>时钟小组件</title>
+    <link rel="stylesheet" href="widget.css" />
+  </head>
+  <body>
+    <div class="clock-widget">
+      <div class="time-display">
+        <span id="hours">00</span>
+        <span class="colon">:</span>
+        <span id="minutes">00</span>
+        <span class="colon">:</span>
+        <span id="seconds">00</span>
+      </div>
+      <div class="date-display" id="date"></div>
+      <div class="weekday-display" id="weekday"></div>
+    </div>
+
+    <script>
+      ;(function () {
+        function updateTime() {
+          const now = new Date()
+          const hours = document.getElementById('hours')
+          const minutes = document.getElementById('minutes')
+          const seconds = document.getElementById('seconds')
+          const dateEl = document.getElementById('date')
+          const weekdayEl = document.getElementById('weekday')
+
+          hours.textContent = String(now.getHours()).padStart(2, '0')
+          minutes.textContent = String(now.getMinutes()).padStart(2, '0')
+          seconds.textContent = String(now.getSeconds()).padStart(2, '0')
+
+          const options = { year: 'numeric', month: 'long', day: 'numeric' }
+          dateEl.textContent = now.toLocaleDateString('zh-CN', options)
+
+          const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+          weekdayEl.textContent = weekdays[now.getDay()]
+        }
+
+        updateTime()
+        setInterval(updateTime, 1000)
+      })()
+    </script>
+  </body>
+</html>

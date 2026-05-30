@@ -1,0 +1,118 @@
+:root {
+  --app-bg-image: url('./assets/bg.jpg');
+  --bg-color: transparent;
+  --card-bg: rgba(45, 35, 60, 0.85);
+  --card-hover: rgba(70, 55, 95, 0.9);
+  --text-primary: #f0e6ff;
+  --text-secondary: #c4b5e0;
+  --accent-color: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --titlebar-bg: rgba(25, 20, 40, 0.95);
+  --titlebar-border: rgba(167, 139, 250, 0.2);
+  --titlebar-btn-hover: rgba(167, 139, 250, 0.2);
+  --titlebar-btn-close-hover: #f87171;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, sans-serif;
+  color: var(--text-primary);
+  user-select: none;
+  overflow: hidden;
+  background-image: var(--app-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition:
+    background-image 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.devdash-app {
+  background-color: rgba(25, 20, 40, 0.5);
+}
+
+.plugin-card {
+  background-color: var(--card-bg);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+.plugin-card:hover {
+  background-color: var(--card-hover);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.search-box {
+  background-color: rgba(25, 20, 40, 0.7);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.search-box input {
+  color: var(--text-primary);
+}
+
+.search-box input::placeholder {
+  color: rgba(240, 230, 255, 0.5);
+}
+
+.settings-modal {
+  background: var(--card-bg);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.settings-modal h3 {
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+.setting-item label {
+  color: var(--text-secondary);
+}
+
+.hotkey-input {
+  background: rgba(25, 20, 40, 0.7);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  color: var(--accent-color);
+}
+
+.context-menu {
+  background: rgba(45, 35, 60, 0.95);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.menu-item {
+  color: var(--text-primary);
+}
+
+.menu-item:hover {
+  background: rgba(167, 139, 250, 0.2);
+}
+
+.btn-save {
+  background: var(--accent-color);
+  color: #1a1025;
+}
+
+.btn-save:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 4px 12px rgba(167, 139, 250, 0.4);
+}
+
+.widget-item {
+  background: rgba(45, 35, 60, 0.95);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.widget-title {
+  color: var(--text-primary);
+}
+
+.service-badge {
+  background: rgba(45, 35, 60, 0.9);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.service-name {
+  color: var(--text-primary);
+}

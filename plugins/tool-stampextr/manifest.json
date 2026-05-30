@@ -1,0 +1,7 @@
+{
+  "id": "tool.stamp.app",
+  "name": "印章提取",
+  "type": "tool",
+  "icon": "icon.png",
+  "main": "index.html"
+}

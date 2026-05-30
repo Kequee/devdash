@@ -1,0 +1,8 @@
+{
+  "id": "photo-info-extractor",
+  "name": "照片信息提取器",
+  "type": "tool",
+  "icon": "icon.png",
+  "description": "一键提取照片的所有元数据：分辨率、宽高比、文件大小、EXIF、GPS 等，并支持手动添加图片描述。",
+  "main": "index.html"
+}

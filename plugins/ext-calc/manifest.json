@@ -1,0 +1,9 @@
+{
+  "id": "ext.sys.calc",
+  "name": "系统计算器",
+  "type": "external",
+  "description": "一句话介绍功能",
+  "author": "张三",
+  "icon": "calc.png",
+  "path_win": "calc.exe"
+}

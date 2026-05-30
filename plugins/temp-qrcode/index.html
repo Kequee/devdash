@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>二维码生成器</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        width: 100vw;
+        height: 100vh;
+        background: #f0f2f5;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 32px;
+        max-width: 500px;
+        width: 100%;
+      }
+      h2 {
+        color: #1e293b;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .input-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      textarea {
+        width: 100%;
+        height: 100px;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 14px;
+        resize: none;
+        transition: border-color 0.2s;
+        font-family: inherit;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+      .options {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .option {
+        flex: 1;
+      }
+      .option label {
+        font-size: 13px;
+      }
+      input[type='number'],
+      input[type='color'] {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      input[type='color'] {
+        height: 44px;
+        padding: 4px;
+        cursor: pointer;
+      }
+      .btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+      }
+      .qr-result {
+        margin-top: 24px;
+        text-align: center;
+        display: none;
+      }
+      .qr-result.show {
+        display: block;
+      }
+      #qrcode {
+        display: inline-block;
+        padding: 16px;
+        background: white;
+        border-radius: 16px;
+        border: 2px dashed #e2e8f0;
+      }
+      .hint {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>📱 二维码生成器</h2>
+      <div class="input-group">
+        <label>输入内容（文本、URL、邮箱等）</label>
+        <textarea id="content" placeholder="请输入要生成二维码的内容..."></textarea>
+      </div>
+      <div class="options">
+        <div class="option">
+          <label>尺寸 (px)</label>
+          <input type="number" id="size" value="200" min="100" max="400" />
+        </div>
+        <div class="option">
+          <label>前景色</label>
+          <input type="color" id="color" value="#000000" />
+        </div>
+      </div>
+      <button class="btn" id="generateBtn">生成二维码</button>
+      <div class="qr-result" id="qrResult">
+        <div id="qrcode"></div>
+        <p class="hint">右键保存或截图分享</p>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+      ;(function () {
+        const contentInput = document.getElementById('content')
+        const sizeInput = document.getElementById('size')
+        const colorInput = document.getElementById('color')
+        const generateBtn = document.getElementById('generateBtn')
+        const qrResult = document.getElementById('qrResult')
+        const qrcodeEl = document.getElementById('qrcode')
+
+        generateBtn.addEventListener('click', generateQR)
+        contentInput.addEventListener('keydown', (e) => {
+          if (e.ctrlKey && e.key === 'Enter') generateQR()
+        })
+
+        function generateQR() {
+          const content = contentInput.value.trim()
+          if (!content) {
+            alert('请输入内容')
+            return
+          }
+
+          const size = parseInt(sizeInput.value) || 200
+          const color = colorInput.value
+
+          qrcodeEl.innerHTML = ''
+
+          QRCode.toCanvas(
+            content,
+            {
+              width: size,
+              color: {
+                dark: color,
+                light: '#ffffff'
+              }
+            },
+            (err, canvas) => {
+              if (err) {
+                console.error(err)
+                alert('生成失败')
+                return
+              }
+              canvas.style.borderRadius = '12px'
+              qrcodeEl.appendChild(canvas)
+              qrResult.classList.add('show')
+            }
+          )
+        }
+      })()
+    </script>
+  </body>
+</html>

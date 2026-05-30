@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>多边形图形工具 - 顶点编辑与变换</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none; /* 避免拖动时误选文本，不影响输入框 */
+      }
+
+      body {
+        font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, sans-serif;
+        background: #e9eef3;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+
+      /* 主容器卡片风格 */
+      .app-container {
+        max-width: 1400px;
+        width: 100%;
+        background: white;
+        border-radius: 28px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        padding: 24px 28px;
+        transition: all 0.2s;
+      }
+
+      h2 {
+        margin-top: 0;
+        font-weight: 600;
+        color: #1f2b3e;
+        border-left: 5px solid #3b82f6;
+        padding-left: 16px;
+        margin-bottom: 20px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        margin-bottom: 28px;
+        background: #f8fafc;
+        padding: 18px 20px;
+        border-radius: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      }
+
+      .panel {
+        background: white;
+        border-radius: 20px;
+        padding: 12px 18px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        flex: 1;
+        min-width: 240px;
+      }
+
+      .panel h3 {
+        font-size: 1rem;
+        margin: 0 0 12px 0;
+        color: #0f172a;
+        font-weight: 600;
+        border-bottom: 2px solid #cbd5e1;
+        display: inline-block;
+        padding-right: 8px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0;
+      }
+
+      .input-group label {
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: #1e293b;
+      }
+
+      input,
+      select,
+      button {
+        border-radius: 40px;
+        border: 1px solid #cbd5e1;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        background: white;
+        transition: 0.2s;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      }
+
+      button {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.15s;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      button:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+      }
+
+      button.secondary {
+        background: #64748b;
+      }
+      button.secondary:hover {
+        background: #475569;
+      }
+      button.danger {
+        background: #ef4444;
+      }
+      button.danger:hover {
+        background: #dc2626;
+      }
+
+      .coord-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: #f1f5f9;
+        padding: 6px 12px;
+        border-radius: 48px;
+        margin-bottom: 8px;
+      }
+
+      .coord-row span {
+        font-weight: 500;
+        width: 28px;
+      }
+
+      .dynamic-inputs {
+        max-height: 260px;
+        overflow-y: auto;
+        margin: 12px 0;
+        padding-right: 6px;
+      }
+
+      .polygon-list {
+        background: #fefce8;
+        border-radius: 18px;
+        padding: 8px 12px;
+        margin-top: 12px;
+      }
+
+      .polygon-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        margin: 6px 0;
+        padding: 8px 12px;
+        border-radius: 40px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .polygon-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      canvas {
+        display: block;
+        margin: 20px 0;
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        height: auto;
+        border: 1px solid #e2edff;
+      }
+
+      .info-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: space-between;
+        background: #f1f5f9;
+        border-radius: 24px;
+        padding: 12px 20px;
+        margin-top: 20px;
+      }
+
+      .centroid-display {
+        font-family: monospace;
+        font-size: 0.8rem;
+      }
+
+      hr {
+        margin: 16px 0;
+        border-color: #e2e8f0;
+      }
+      .badge {
+        background: #d9f0ff;
+        border-radius: 20px;
+        padding: 2px 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .move-panel {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <h2>📐 多边形图形实验室 | 顶点逆时针 · 平移· 重心距离 · 重叠变色</h2>
+
+      <!-- 主要画布 -->
+      <canvas
+        id="polyCanvas"
+        width="900"
+        height="550"
+        style="
+          width: 100%;
+          height: auto;
+          max-width: 1000px;
+          aspect-ratio: 900/550;
+          background: #fefefe;
+        "
+      ></canvas>
+
+      <!-- 工具栏: 添加多边形 & 移动向量 -->
+      <div class="toolbar">
+        <div class="panel" style="flex: 1.5">
+          <h3>➕ 新建多边形 (逆时针)</h3>
+          <div class="input-group">
+            <label>顶点数量:</label>
+            <input
+              type="number"
+              id="vertexCount"
+              min="3"
+              max="20"
+              value="4"
+              step="1"
+              style="width: 80px"
+            />
+            <button id="genVertexInputs">✏️ 生成坐标输入框</button>
+          </div>
+          <div id="coordsInputArea" class="dynamic-inputs">
+            <!-- 动态生成顶点坐标输入 -->
+            <div style="color: #64748b; font-size: 0.75rem">👈 先设置顶点数，再填写坐标 (x,y)</div>
+          </div>
+          <button id="addPolygonBtn" style="width: 100%; margin-top: 8px">✅ 添加多边形</button>
+        </div>
+
+        <div class="panel">
+          <h3>📦 多边形列表 & 向量移动</h3>
+          <select id="polygonSelect" style="width: 100%; margin-bottom: 12px"></select>
+          <div class="move-panel">
+            <input
+              type="number"
+              id="moveDx"
+              placeholder="Δx"
+              value="0.5"
+              step="0.2"
+              style="width: 70px"
+            />
+            <input
+              type="number"
+              id="moveDy"
+              placeholder="Δy"
+              value="0.5"
+              step="0.2"
+              style="width: 70px"
+            />
+            <button id="applyMoveBtn">➡️ 平移所选多边形</button>
+          </div>
+          <button id="deletePolygonBtn" class="danger" style="margin-top: 12px; width: 100%">
+            🗑️ 删除所选多边形
+          </button>
+        </div>
+
+        <div class="panel">
+          <h3>⚖️ 重心 & 距离</h3>
+          <div class="input-group">
+            <label>多边形 A:</label>
+            <select id="distPolyA"></select>
+            <label>多边形 B:</label>
+            <select id="distPolyB"></select>
+            <button id="calcDistanceBtn">📏 计算重心距离</button>
+          </div>
+          <div
+            id="distanceResult"
+            style="
+              background: #eef2ff;
+              border-radius: 40px;
+              padding: 6px 12px;
+              font-size: 0.85rem;
+              margin-top: 8px;
+              text-align: center;
+            "
+          >
+            等待计算...
+          </div>
+          <div
+            id="centroidInfo"
+            class="centroid-display"
+            style="margin-top: 10px; font-size: 0.75rem"
+          ></div>
+        </div>
+      </div>
+
+      <!-- 实时重心预览 & 重叠提示 -->
+      <div class="info-bar">
+        <div>
+          🎨 <strong>填充规则:</strong> 无重叠 = 淡蓝色 / 有重叠(多边形相交/包含) = 橙红色半透明
+        </div>
+        <div>📍 多边形顶点按<strong>逆时针</strong>连接，区域自动填充</div>
+        <div>✨ <strong>重心</strong> 显示为红色星标，并标注坐标</div>
+      </div>
+    </div>
+
+    <script>
+      ;(function () {
+        // ---------- 全局数据 ----------
+        let polygons = [] // 每个元素: { vertices: [{x,y}], centroid: {x,y} }
+        let nextPolyId = 1
+
+        // DOM 元素
+        const canvas = document.getElementById('polyCanvas')
+        const ctx = canvas.getContext('2d')
+
+        // 坐标轴范围 (动态适应，保证所有顶点可见)
+        let viewRange = { xMin: -8, xMax: 8, yMin: -5, yMax: 5 }
+
+        // 辅助函数: 更新所有多边形的重心
+        function updateCentroids() {
+          for (let poly of polygons) {
+            let sumX = 0,
+              sumY = 0
+            const verts = poly.vertices
+            if (verts.length === 0) continue
+            for (let v of verts) {
+              sumX += v.x
+              sumY += v.y
+            }
+            poly.centroid = { x: sumX / verts.length, y: sumY / verts.length }
+          }
+        }
+
+        // 点是否在多边形内 (射线法)
+        function isPointInPolygon(px, py, vertices) {
+          let inside = false
+          for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+            const xi = vertices[i].x,
+              yi = vertices[i].y
+            const xj = vertices[j].x,
+              yj = vertices[j].y
+            const intersect = yi > py != yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi
+            if (intersect) inside = !inside
+          }
+          return inside
+        }
+
+        // 线段相交检测 (快速排斥+跨立)
+        function segmentsIntersect(p1, p2, p3, p4) {
+          function orientation(a, b, c) {
+            const val = (b.y - a.y) * (c.x - b.x) - (b.x - a.x) * (c.y - b.y)
+            if (Math.abs(val) < 1e-8) return 0
+            return val > 0 ? 1 : 2
+          }
+          const o1 = orientation(p1, p2, p3)
+          const o2 = orientation(p1, p2, p4)
+          const o3 = orientation(p3, p4, p1)
+          const o4 = orientation(p3, p4, p2)
+          if (o1 !== o2 && o3 !== o4) return true
+          // 共线情况简单处理 (轻微重叠也算相交)
+          if (o1 === 0 && onSegment(p1, p3, p2)) return true
+          if (o2 === 0 && onSegment(p1, p4, p2)) return true
+          if (o3 === 0 && onSegment(p3, p1, p4)) return true
+          if (o4 === 0 && onSegment(p3, p2, p4)) return true
+          return false
+        }
+        function onSegment(p, q, r) {
+          return (
+            q.x <= Math.max(p.x, r.x) &&
+            q.x >= Math.min(p.x, r.x) &&
+            q.y <= Math.max(p.y, r.y) &&
+            q.y >= Math.min(p.y, r.y)
+          )
+        }
+
+        // 检测两个多边形是否重叠 (包含关系或者边相交)
+        function doPolygonsOverlap(poly1, poly2) {
+          const verts1 = poly1.vertices
+          const verts2 = poly2.vertices
+          if (verts1.length < 3 || verts2.length < 3) return false
+          // 1. 检查一个多边形的顶点是否在另一个内部
+          for (let v of verts1) {
+            if (isPointInPolygon(v.x, v.y, verts2)) return true
+          }
+          for (let v of verts2) {
+            if (isPointInPolygon(v.x, v.y, verts1)) return true
+          }
+          // 2. 检查边相交
+          for (let i = 0; i < verts1.length; i++) {
+            const a1 = verts1[i]
+            const a2 = verts1[(i + 1) % verts1.length]
+            for (let j = 0; j < verts2.length; j++) {
+              const b1 = verts2[j]
+              const b2 = verts2[(j + 1) % verts2.length]
+              if (segmentsIntersect(a1, a2, b1, b2)) return true
+            }
+          }
+          return false
+        }
+
+        // 判断某个多边形是否有重叠 (与其他任意多边形重叠)
+        function hasOverlapWithOthers(polyIdx) {
+          if (polygons.length <= 1) return false
+          for (let i = 0; i < polygons.length; i++) {
+            if (i === polyIdx) continue
+            if (doPolygonsOverlap(polygons[polyIdx], polygons[i])) return true
+          }
+          return false
+        }
+
+        // 重新计算自适应视图范围 (基于所有顶点)
+        function updateViewRange() {
+          let allPoints = []
+          for (let poly of polygons) {
+            allPoints.push(...poly.vertices)
+          }
+          if (allPoints.length === 0) {
+            viewRange = { xMin: -8, xMax: 8, yMin: -5, yMax: 5 }
+            return
+          }
+          let minX = Infinity,
+            maxX = -Infinity,
+            minY = Infinity,
+            maxY = -Infinity
+          for (let p of allPoints) {
+            minX = Math.min(minX, p.x)
+            maxX = Math.max(maxX, p.x)
+            minY = Math.min(minY, p.y)
+            maxY = Math.max(maxY, p.y)
+          }
+          const paddingX = Math.max(1.2, (maxX - minX) * 0.2)
+          const paddingY = Math.max(0.8, (maxY - minY) * 0.2)
+          viewRange = {
+            xMin: minX - paddingX,
+            xMax: maxX + paddingX,
+            yMin: minY - paddingY,
+            yMax: maxY + paddingY
+          }
+          // 避免范围过窄
+          if (viewRange.xMax - viewRange.xMin < 3) {
+            viewRange.xMin -= 1
+            viewRange.xMax += 1
+          }
+          if (viewRange.yMax - viewRange.yMin < 2.5) {
+            viewRange.yMin -= 0.8
+            viewRange.yMax += 0.8
+          }
+        }
+
+        // 坐标映射 canvas (x,y) -> 像素
+        function toCanvasX(x) {
+          const w = canvas.width
+          return ((x - viewRange.xMin) / (viewRange.xMax - viewRange.xMin)) * w
+        }
+        function toCanvasY(y) {
+          const h = canvas.height
+          return h - ((y - viewRange.yMin) / (viewRange.yMax - viewRange.yMin)) * h
+        }
+
+        // 绘制坐标轴和网格
+        function drawGridAndAxes() {
+          const w = canvas.width,
+            h = canvas.height
+          ctx.save()
+          ctx.strokeStyle = '#cbd5e6'
+          ctx.lineWidth = 0.6
+          // 网格线
+          const xStep = (viewRange.xMax - viewRange.xMin) / 8
+          const yStep = (viewRange.yMax - viewRange.yMin) / 6
+          for (let x = viewRange.xMin; x <= viewRange.xMax + 0.01; x += xStep) {
+            const sx = toCanvasX(x)
+            ctx.beginPath()
+            ctx.moveTo(sx, 0)
+            ctx.lineTo(sx, h)
+            ctx.stroke()
+          }
+          for (let y = viewRange.yMin; y <= viewRange.yMax + 0.01; y += yStep) {
+            const sy = toCanvasY(y)
+            ctx.beginPath()
+            ctx.moveTo(0, sy)
+            ctx.lineTo(w, sy)
+            ctx.stroke()
+          }
+          // 轴线
+          ctx.beginPath()
+          ctx.lineWidth = 1.8
+          ctx.strokeStyle = '#334155'
+          const originXCanvas = toCanvasX(0)
+          const originYCanvas = toCanvasY(0)
+          ctx.moveTo(originXCanvas, 0)
+          ctx.lineTo(originXCanvas, h)
+          ctx.moveTo(0, originYCanvas)
+          ctx.lineTo(w, originYCanvas)
+          ctx.stroke()
+          // 画箭头
+          ctx.fillStyle = '#1e293b'
+          ctx.beginPath() // x箭头
+          ctx.moveTo(originXCanvas, 0)
+          ctx.lineTo(originXCanvas - 5, 8)
+          ctx.lineTo(originXCanvas + 5, 8)
+          ctx.fill()
+          ctx.beginPath()
+          ctx.moveTo(w, originYCanvas)
+          ctx.lineTo(w - 8, originYCanvas - 5)
+          ctx.lineTo(w - 8, originYCanvas + 5)
+          ctx.fill()
+          // 轴标签
+          ctx.font = "12px 'Segoe UI'"
+          ctx.fillStyle = '#2c3e66'
+          ctx.fillText('x', w - 12, originYCanvas - 6)
+          ctx.fillText('y', originXCanvas + 8, 14)
+        }
+
+        // 绘制所有多边形 (填充 + 边框, 依据重叠改变填充颜色)
+        function drawPolygons() {
+          if (polygons.length === 0) return
+          // 先绘制填充 (每个多边形独立填充，重叠区域因为颜色混合但最终会覆盖，但我们额外根据重叠状态改变整个多边形颜色)
+          for (let idx = 0; idx < polygons.length; idx++) {
+            const poly = polygons[idx]
+            const verts = poly.vertices
+            if (verts.length < 3) continue
+            const overlapFlag = hasOverlapWithOthers(idx)
+            // 填充颜色: 重叠-> 橙红半透明 rgba(255,100,80,0.65) ; 无重叠-> 淡蓝半透明 rgba(100,150,220,0.45)
+            const fillColor = overlapFlag ? 'rgba(255, 120, 90, 0.65)' : 'rgba(100, 160, 240, 0.45)'
+            ctx.beginPath()
+            ctx.moveTo(toCanvasX(verts[0].x), toCanvasY(verts[0].y))
+            for (let i = 1; i < verts.length; i++) {
+              ctx.lineTo(toCanvasX(verts[i].x), toCanvasY(verts[i].y))
+            }
+            ctx.closePath()
+            ctx.fillStyle = fillColor
+            ctx.fill()
+            ctx.strokeStyle = '#2c5282'
+            ctx.lineWidth = 2
+            ctx.stroke()
+          }
+          // 额外再描一次边框加粗强调 (防止颜色覆盖不清)
+          for (let idx = 0; idx < polygons.length; idx++) {
+            const verts = polygons[idx].vertices
+            ctx.beginPath()
+            ctx.moveTo(toCanvasX(verts[0].x), toCanvasY(verts[0].y))
+            for (let i = 1; i < verts.length; i++)
+              ctx.lineTo(toCanvasX(verts[i].x), toCanvasY(verts[i].y))
+            ctx.closePath()
+            ctx.strokeStyle = '#1f4a7a'
+            ctx.lineWidth = 2.2
+            ctx.stroke()
+          }
+        }
+
+        // 绘制所有重心 + 显示标签
+        function drawCentroids() {
+          for (let idx = 0; idx < polygons.length; idx++) {
+            const c = polygons[idx].centroid
+            if (!c) continue
+            const cx = toCanvasX(c.x)
+            const cy = toCanvasY(c.y)
+            ctx.beginPath()
+            ctx.arc(cx, cy, 6, 0, 2 * Math.PI)
+            ctx.fillStyle = '#e11d48'
+            ctx.shadowBlur = 4
+            ctx.fill()
+            ctx.fillStyle = 'white'
+            ctx.font = 'bold 13px monospace'
+            ctx.shadowBlur = 0
+            ctx.fillText(`G${idx + 1}`, cx + 8, cy - 4)
+            ctx.fillStyle = '#9b2c2c'
+            ctx.font = '10px monospace'
+            ctx.fillText(`(${c.x.toFixed(2)},${c.y.toFixed(2)})`, cx + 8, cy + 6)
+          }
+          // 重置阴影
+          ctx.shadowBlur = 0
+        }
+
+        // 显示多边形顶点编号 (可选，增加可读性)
+        function drawVerticesMarkers() {
+          for (let idx = 0; idx < polygons.length; idx++) {
+            const verts = polygons[idx].vertices
+            for (let i = 0; i < verts.length; i++) {
+              const v = verts[i]
+              const px = toCanvasX(v.x)
+              const py = toCanvasY(v.y)
+              ctx.beginPath()
+              ctx.arc(px, py, 3.5, 0, 2 * Math.PI)
+              ctx.fillStyle = '#1e3a8a'
+              ctx.fill()
+              ctx.fillStyle = 'white'
+              ctx.font = 'bold 9px sans-serif'
+              ctx.fillText(`${i + 1}`, px - 2, py - 2)
+            }
+          }
+        }
+
+        // 刷新完整渲染
+        function render() {
+          if (!canvas || !ctx) return
+          canvas.width = canvas.clientWidth
+          canvas.height = canvas.clientHeight
+          // 保证宽高比适合
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight
+          canvas.width = w
+          canvas.height = h
+          ctx.clearRect(0, 0, w, h)
+          drawGridAndAxes()
+          if (polygons.length > 0) {
+            drawPolygons()
+            drawCentroids()
+            drawVerticesMarkers()
+          }
+          // 更新重心显示文字区 & 下拉框
+          updateCentroidInfoPanel()
+          updatePolygonSelectors()
+        }
+
+        // 更新右侧重心信息和下拉菜单
+        function updateCentroidInfoPanel() {
+          const infoDiv = document.getElementById('centroidInfo')
+          if (!infoDiv) return
+          if (polygons.length === 0) {
+            infoDiv.innerHTML = '暂无多边形，请添加。'
+            return
+          }
+          let html = ''
+          for (let i = 0; i < polygons.length; i++) {
+            const c = polygons[i].centroid
+            html += `<span class="badge">多边形${i + 1} 重心: (${c.x.toFixed(3)}, ${c.y.toFixed(3)})</span> `
+          }
+          infoDiv.innerHTML = html
+        }
+
+        function updatePolygonSelectors() {
+          const selectMove = document.getElementById('polygonSelect')
+          const selectA = document.getElementById('distPolyA')
+          const selectB = document.getElementById('distPolyB')
+          if (!selectMove || !selectA || !selectB) return
+          let options = '<option value="-1">-- 选择多边形 --</option>'
+          for (let i = 0; i < polygons.length; i++) {
+            options += `<option value="${i}">多边形 ${i + 1} (顶点数:${polygons[i].vertices.length})</option>`
+          }
+          selectMove.innerHTML = options
+          selectA.innerHTML = options
+          selectB.innerHTML = options
+          if (polygons.length >= 1) {
+            selectA.value = '0'
+            if (polygons.length >= 2) selectB.value = '1'
+            else selectB.value = '-1'
+          } else {
+            selectA.value = '-1'
+            selectB.value = '-1'
+          }
+        }
+
+        // 计算并显示两个多边形重心距离
+        function showDistance() {
+          const idxA = parseInt(document.getElementById('distPolyA').value)
+          const idxB = parseInt(document.getElementById('distPolyB').value)
+          const resDiv = document.getElementById('distanceResult')
+          if (
+            isNaN(idxA) ||
+            isNaN(idxB) ||
+            idxA < 0 ||
+            idxB < 0 ||
+            idxA === idxB ||
+            idxA >= polygons.length ||
+            idxB >= polygons.length
+          ) {
+            resDiv.innerHTML = '⚠️ 请选择两个不同的多边形 (且都存在)'
+            return
+          }
+          const c1 = polygons[idxA].centroid
+          const c2 = polygons[idxB].centroid
+          const dx = c1.x - c2.x
+          const dy = c1.y - c2.y
+          const dist = Math.hypot(dx, dy)
+          resDiv.innerHTML = `📐 多边形${idxA + 1}重心 → 多边形${idxB + 1}重心 距离 = <strong>${dist.toFixed(4)}</strong> 单位 (坐标差值 Δx=${dx.toFixed(3)}, Δy=${dy.toFixed(3)})`
+        }
+
+        // 移动选中的多边形
+        function moveSelectedPolygon() {
+          const sel = document.getElementById('polygonSelect').value
+          const idx = parseInt(sel)
+          if (isNaN(idx) || idx < 0 || idx >= polygons.length) {
+            alert('请先选择一个多边形')
+            return
+          }
+          let dx = parseFloat(document.getElementById('moveDx').value)
+          let dy = parseFloat(document.getElementById('moveDy').value)
+          if (isNaN(dx)) dx = 0
+          if (isNaN(dy)) dy = 0
+          if (dx === 0 && dy === 0) return
+          const poly = polygons[idx]
+          for (let v of poly.vertices) {
+            v.x += dx
+            v.y += dy
+          }
+          updateCentroids()
+          updateViewRange()
+          render()
+        }
+
+        // 删除多边形
+        function deleteSelectedPolygon() {
+          const sel = document.getElementById('polygonSelect').value
+          const idx = parseInt(sel)
+          if (isNaN(idx) || idx < 0 || idx >= polygons.length) {
+            alert('无效选择')
+            return
+          }
+          polygons.splice(idx, 1)
+          if (polygons.length === 0) {
+            updateViewRange()
+            render()
+            updatePolygonSelectors()
+            return
+          }
+          updateCentroids()
+          updateViewRange()
+          render()
+        }
+
+        // 动态生成顶点坐标输入框
+        let currentVertexInputs = []
+        function generateVertexInputs() {
+          const count = parseInt(document.getElementById('vertexCount').value)
+          if (isNaN(count) || count < 3) {
+            alert('顶点数量至少为3')
+            return
+          }
+          const container = document.getElementById('coordsInputArea')
+          container.innerHTML = `<div style="margin-bottom:6px; font-weight:500;">✏️ 请输入 ${count} 个顶点坐标 (逆时针顺序):</div>`
+          const inputsDiv = document.createElement('div')
+          inputsDiv.className = 'dynamic-inputs'
+          for (let i = 0; i < count; i++) {
+            const row = document.createElement('div')
+            row.className = 'coord-row'
+            row.innerHTML = `
+                    <span>点${i + 1}</span>
+                    <input type="number" step="any" placeholder="X" class="vx-${i}" style="width:70px">
+                    <input type="number" step="any" placeholder="Y" class="vy-${i}" style="width:70px">
+                `
+            inputsDiv.appendChild(row)
+          }
+          container.appendChild(inputsDiv)
+          currentVertexInputs = { count, container: inputsDiv }
+        }
+
+        // 添加新多边形 (从输入框读取)
+        function addPolygonFromInputs() {
+          if (!currentVertexInputs || !currentVertexInputs.container) {
+            alert('请先生成顶点输入框 (点击生成坐标输入框)')
+            return
+          }
+          const count = currentVertexInputs.count
+          let vertices = []
+          let valid = true
+          for (let i = 0; i < count; i++) {
+            const xInput = currentVertexInputs.container.querySelector(`.vx-${i}`)
+            const yInput = currentVertexInputs.container.querySelector(`.vy-${i}`)
+            if (!xInput || !yInput) {
+              valid = false
+              break
+            }
+            const x = parseFloat(xInput.value)
+            const y = parseFloat(yInput.value)
+            if (isNaN(x) || isNaN(y)) {
+              alert(`顶点${i + 1} 坐标不完整或无效`)
+              valid = false
+              break
+            }
+            vertices.push({ x, y })
+          }
+          if (!valid || vertices.length < 3) return
+          // 简单警告逆时针顺序: 不自动纠正，但会在画图时按输入顺序连接，提醒用户
+          polygons.push({ vertices: vertices, centroid: { x: 0, y: 0 } })
+          updateCentroids()
+          updateViewRange()
+          render()
+          // 清空输入框留出清爽
+          document.getElementById('coordsInputArea').innerHTML =
+            `<div style="color:#64748b;">✔️ 多边形已添加，可继续添加新形状</div>`
+          currentVertexInputs = null
+        }
+
+        // 监听窗口大小变化重新渲染
+        window.addEventListener('resize', () => {
+          render()
+        })
+
+        // 初始化几个演示多边形 (让效果直观)
+        function initDemo() {
+          // 多边形1: 正方形 逆时针
+          const demo1 = {
+            vertices: [
+              { x: 1, y: 1 },
+              { x: 3, y: 1 },
+              { x: 3, y: 3 },
+              { x: 1, y: 3 }
+            ]
+          }
+          // 多边形2: 三角形 稍微偏移靠近
+          const demo2 = {
+            vertices: [
+              { x: 2.2, y: 1.8 },
+              { x: 3.8, y: 1.2 },
+              { x: 2.8, y: 3.0 }
+            ]
+          }
+          polygons.push(demo1, demo2)
+          updateCentroids()
+          updateViewRange()
+          render()
+        }
+
+        // 绑定事件
+        document.getElementById('genVertexInputs').addEventListener('click', generateVertexInputs)
+        document.getElementById('addPolygonBtn').addEventListener('click', addPolygonFromInputs)
+        document.getElementById('applyMoveBtn').addEventListener('click', moveSelectedPolygon)
+        document.getElementById('deletePolygonBtn').addEventListener('click', deleteSelectedPolygon)
+        document.getElementById('calcDistanceBtn').addEventListener('click', showDistance)
+
+        // 初始演示便于体验
+        initDemo()
+      })()
+    </script>
+  </body>
+</html>
